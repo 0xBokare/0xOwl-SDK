@@ -1,0 +1,3 @@
+# Future manual repository rename
+
+Do not execute until the maintainer manually renames both repositories and confirms their final names. Verify redirects, open PR base/head branches and pinned commits. Update local git remotes, browser and SDK README links, package metadata, issue/security reporting and portfolio links. Update cross-repository checkout config in SDK CI and protocol/pin.json plus generated package pin copy, then regenerate contract from the exact new repository checkout, verify unchanged schema where applicable, and rebuild packages/inventories. Run both push/PR workflows and real installed SDK browser integration. Do not publish, merge, sign or bump versions. Until manual rename, use the existing working URLs.

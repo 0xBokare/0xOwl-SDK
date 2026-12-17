@@ -1,12 +1,16 @@
 # Bowl SDK
 
+<p align="center"><img src="docs/branding/bowl-sdk-logo.svg" width="300" alt="Bowl SDK logo"></p>
+
 Official independent Python and Node.js client libraries for the **experimental** Bowl local browser automation protocol. Browse. Script. Automate. Investigate.
 
-[Browser repository](https://github.com/0xBokare/zero-brouser) · [SDK draft PR](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
+[Browser repository](https://github.com/0xBokare/zero-brouser) · [Phase 14 foundation](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
 
 ## Status
 
 Version 0.0.1, protocol v1 experimental. Linux x64, Python 3.10+ (qualification matrix below), Node.js 22+ ESM, TypeScript declarations. No published packages. The browser must be separately running and the Automation Server explicitly enabled.
+
+The unpublished previous SDK imports and product-specific error class names are intentionally replaced (no permanent duplicate packages). See [migration](docs/rebranding.md) and [future repository rename checklist](docs/repository-rename-checklist.md).
 
 ## Local installation
 

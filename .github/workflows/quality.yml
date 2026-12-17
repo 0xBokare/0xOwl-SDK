@@ -21,6 +21,13 @@ jobs:
           python3 -m venv .quality
           .quality/bin/pip install ruff==0.11.13 mypy==1.16.1 pip-audit==2.9.0
           .quality/bin/pip install ./packages/python
+      - name: Verify SDK brand and inventory retained names
+        run: python3 scripts/branding-audit.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: bowl-sdk-brand-inventory
+          path: brand-audit/
       - name: Verify pinned source formatting
         run: |
           .quality/bin/ruff format --check packages/python/src packages/python/tests examples/python tests/fixtures/peer.py scripts/prepare-browser-harness.py
