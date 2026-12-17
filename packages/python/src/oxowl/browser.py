@@ -1,44 +1,95 @@
 """Idiomatic wrappers; no automatic discovery, renewal or action retry."""
+
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator, Sequence
 from .client import Client, Operation, hidden_pair
 from .errors import error
-from .types import (ActionResult, Capability, Direction, ElementInfo, ElementWaitResult, Image,
-                    Link, NavigationResult, PageInfo, ScrollResult, SessionInfo, Tables, WaitResult)
+from .types import (
+    ActionResult,
+    Capability,
+    Direction,
+    ElementInfo,
+    ElementWaitResult,
+    Image,
+    Link,
+    NavigationResult,
+    PageInfo,
+    ScrollResult,
+    SessionInfo,
+    Tables,
+    WaitResult,
+)
+
 
 class Browser:
     def __init__(self, client: Client):
         self._client = client
 
     @classmethod
-    def connect(cls, socket_path: str, instance: str, *, capabilities: Sequence[Capability] = ("metadata",),
-                label: str = "Python SDK", credential_provider: Callable[[], str] | None = None) -> Browser:
+    def connect(
+        cls,
+        socket_path: str,
+        instance: str,
+        *,
+        capabilities: Sequence[Capability] = ("metadata",),
+        label: str = "Python SDK",
+        credential_provider: Callable[[], str] | None = None,
+    ) -> Browser:
         client = Client(socket_path, instance)
         client.authenticate(credential_provider or hidden_pair, label, capabilities)
         return cls(client)
 
-    def __enter__(self) -> Browser: return self
-    def __exit__(self, *_: object) -> None: self.disconnect()
+    def __enter__(self) -> Browser:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.disconnect()
+
     @property
-    def closed(self) -> bool: return self._client.closed
+    def closed(self) -> bool:
+        return self._client.closed
+
     def request(self, method: str, params: dict[str, Any] | None = None) -> Any:
         return self._client.request(method, params)
+
     def start(self, method: str, params: dict[str, Any] | None = None) -> Operation:
         return self._client.start(method, params)
-    def protocol_info(self) -> dict[str, Any]: return self.request("protocol.info")
-    def session_info(self) -> SessionInfo: return self.request("session.info")
-    def capabilities(self) -> list[Capability]: return self.request("session.capabilities")
-    def version(self) -> str: return self.request("browser.version")["version"]
-    def authorized_tabs(self) -> list[PageInfo]: return self.request("tab.listAuthorized")
-    def authorized_tab(self) -> Page: return Page(self)
-    def subscribe(self) -> None: self.request("events.subscribe")
-    def unsubscribe(self) -> None: self.request("events.unsubscribe")
-    def next_event(self, timeout: float = 5) -> dict[str, Any] | None: return self._client.next_event(timeout)
+
+    def protocol_info(self) -> dict[str, Any]:
+        return self.request("protocol.info")
+
+    def session_info(self) -> SessionInfo:
+        return self.request("session.info")
+
+    def capabilities(self) -> list[Capability]:
+        return self.request("session.capabilities")
+
+    def version(self) -> str:
+        return self.request("browser.version")["version"]
+
+    def authorized_tabs(self) -> list[PageInfo]:
+        return self.request("tab.listAuthorized")
+
+    def authorized_tab(self) -> Page:
+        return Page(self)
+
+    def subscribe(self) -> None:
+        self.request("events.subscribe")
+
+    def unsubscribe(self) -> None:
+        self.request("events.unsubscribe")
+
+    def next_event(self, timeout: float = 5) -> dict[str, Any] | None:
+        return self._client.next_event(timeout)
+
     def events(self, timeout: float = 5) -> Iterator[dict[str, Any]]:
         while (event := self.next_event(timeout)) is not None:
             yield event
-    def disconnect(self) -> None: self._client.close()
+
+    def disconnect(self) -> None:
+        self._client.close()
+
 
 @dataclass(frozen=True)
 class Scan:
@@ -46,73 +97,164 @@ class Scan:
     generation: int
     possibly_truncated: bool
 
+
 class Page:
-    def __init__(self, browser: Browser): self._browser = browser
+    def __init__(self, browser: Browser):
+        self._browser = browser
+
     def _req(self, method: str, params: dict[str, Any] | None = None) -> Any:
         return self._browser.request(method, params)
-    def title(self) -> str: return self._req("page.title")["title"]
-    def origin(self) -> str: return self._req("page.url")["url"]
-    def info(self) -> PageInfo: return self._req("page.info")
-    def tab_info(self) -> PageInfo: return self._req("tab.info")
+
+    def title(self) -> str:
+        return self._req("page.title")["title"]
+
+    def origin(self) -> str:
+        return self._req("page.url")["url"]
+
+    def info(self) -> PageInfo:
+        return self._req("page.info")
+
+    def tab_info(self) -> PageInfo:
+        return self._req("tab.info")
+
     def scan(self, limit: int = 50) -> Scan:
         result = self._req("page.scan", {"limit": limit})
-        return Scan(tuple(Element(self, e) for e in result["elements"]),
-                    result["generation"], result["possiblyTruncated"])
+        return Scan(
+            tuple(Element(self, e) for e in result["elements"]),
+            result["generation"],
+            result["possiblyTruncated"],
+        )
+
     def elements(self, offset: int = 0, limit: int = 50) -> tuple[Element, ...]:
-        return tuple(Element(self, e) for e in self._req("element.list", {"offset": offset, "limit": limit})["elements"])
+        return tuple(
+            Element(self, e)
+            for e in self._req("element.list", {"offset": offset, "limit": limit})["elements"]
+        )
+
     def find_all(self, name: str, role: str | None = None) -> tuple[Element, ...]:
         params = {"name": name}
-        if role is not None: params["role"] = role
+        if role is not None:
+            params["role"] = role
         return tuple(Element(self, e) for e in self._req("element.find", params)["elements"])
+
     def find_one(self, name: str, role: str | None = None) -> Element:
         matches = self.find_all(name, role)
-        if len(matches) != 1: raise error("AMBIGUOUS_ELEMENT" if matches else "ELEMENT_NOT_FOUND")
+        if len(matches) != 1:
+            raise error("AMBIGUOUS_ELEMENT" if matches else "ELEMENT_NOT_FOUND")
         return matches[0]
-    def scroll(self, direction: Direction) -> ScrollResult: return self._req("page.scroll", {"direction": direction})
-    def navigate(self, url: str) -> NavigationResult: return self._req("page.navigate", {"url": url})
-    def reload(self) -> NavigationResult: return self._req("page.reload")
+
+    def scroll(self, direction: Direction) -> ScrollResult:
+        return self._req("page.scroll", {"direction": direction})
+
+    def navigate(self, url: str) -> NavigationResult:
+        return self._req("page.navigate", {"url": url})
+
+    def reload(self) -> NavigationResult:
+        return self._req("page.reload")
+
     def wait_for_text(self, text: str, timeout_ms: int = 3000) -> WaitResult:
         return self._req("wait.text", {"text": text, "timeoutMs": timeout_ms})
-    def extract_text(self) -> str: return self._req("data.extractText")
-    def extract_links(self) -> list[Link]: return self._req("data.extractLinks")
-    def extract_images(self) -> list[Image]: return self._req("data.extractImages")
-    def extract_tables(self) -> Tables: return self._req("data.extractTable")
+
+    def extract_text(self) -> str:
+        return self._req("data.extractText")
+
+    def extract_links(self) -> list[Link]:
+        return self._req("data.extractLinks")
+
+    def extract_images(self) -> list[Image]:
+        return self._req("data.extractImages")
+
+    def extract_tables(self) -> Tables:
+        return self._req("data.extractTable")
+
 
 class Element:
     def __init__(self, page: Page, info: ElementInfo):
         self._page = page
         self._info: ElementInfo = info.copy()
+
     @property
-    def ref(self) -> str: return self._info["ref"]
+    def ref(self) -> str:
+        return self._info["ref"]
+
     @property
-    def name(self) -> str: return self._info["name"]
+    def name(self) -> str:
+        return self._info["name"]
+
     @property
-    def role(self) -> str: return self._info["role"]
+    def role(self) -> str:
+        return self._info["role"]
+
     @property
-    def generation(self) -> int: return self._info["generation"]
+    def generation(self) -> int:
+        return self._info["generation"]
+
     @property
-    def visible(self) -> bool: return self._info["visible"]
+    def visible(self) -> bool:
+        return self._info["visible"]
+
     @property
-    def enabled(self) -> bool: return self._info["enabled"]
+    def enabled(self) -> bool:
+        return self._info["enabled"]
+
     @property
-    def frame(self) -> str: return self._info["frame"]
+    def frame(self) -> str:
+        return self._info["frame"]
+
     @property
-    def tag(self) -> str: return self._info["tag"]
-    def _req(self, method: str, **params: Any) -> Any: return self._page._req(method, {"ref": self.ref, **params})
-    def info(self) -> ElementInfo: return self._req("element.info")
-    def exists(self) -> bool: return self._req("element.exists")["exists"]
-    def click(self) -> ActionResult: return self._req("element.click")
-    def double_click(self) -> ActionResult: return self._req("element.doubleClick")
-    def fill(self, value: str) -> ActionResult: return self._req("element.fill", value=value)
-    def clear(self) -> ActionResult: return self._req("element.clear")
-    def focus(self) -> str: return self._req("element.focus")
-    def hover(self) -> ActionResult: return self._req("element.hover")
-    def check(self) -> ActionResult | str: return self._req("element.check")
-    def uncheck(self) -> ActionResult | str: return self._req("element.uncheck")
-    def select(self, value: str) -> ActionResult: return self._req("element.select", value=value)
-    def press(self, value: str) -> ActionResult: return self._req("element.press", value=value)
-    def highlight(self) -> str: return self._req("element.highlight")
-    def wait_visible(self, timeout_ms: int = 3000) -> ElementWaitResult: return self._req("wait.visible", timeoutMs=timeout_ms)
-    def wait_hidden(self, timeout_ms: int = 3000) -> ElementWaitResult: return self._req("wait.hidden", timeoutMs=timeout_ms)
-    def wait_exists(self, timeout_ms: int = 3000) -> ElementWaitResult: return self._req("wait.exists", timeoutMs=timeout_ms)
-    def wait_enabled(self, timeout_ms: int = 3000) -> ElementWaitResult: return self._req("wait.enabled", timeoutMs=timeout_ms)
+    def tag(self) -> str:
+        return self._info["tag"]
+
+    def _req(self, method: str, **params: Any) -> Any:
+        return self._page._req(method, {"ref": self.ref, **params})
+
+    def info(self) -> ElementInfo:
+        return self._req("element.info")
+
+    def exists(self) -> bool:
+        return self._req("element.exists")["exists"]
+
+    def click(self) -> ActionResult:
+        return self._req("element.click")
+
+    def double_click(self) -> ActionResult:
+        return self._req("element.doubleClick")
+
+    def fill(self, value: str) -> ActionResult:
+        return self._req("element.fill", value=value)
+
+    def clear(self) -> ActionResult:
+        return self._req("element.clear")
+
+    def focus(self) -> str:
+        return self._req("element.focus")
+
+    def hover(self) -> ActionResult:
+        return self._req("element.hover")
+
+    def check(self) -> ActionResult | str:
+        return self._req("element.check")
+
+    def uncheck(self) -> ActionResult | str:
+        return self._req("element.uncheck")
+
+    def select(self, value: str) -> ActionResult:
+        return self._req("element.select", value=value)
+
+    def press(self, value: str) -> ActionResult:
+        return self._req("element.press", value=value)
+
+    def highlight(self) -> str:
+        return self._req("element.highlight")
+
+    def wait_visible(self, timeout_ms: int = 3000) -> ElementWaitResult:
+        return self._req("wait.visible", timeoutMs=timeout_ms)
+
+    def wait_hidden(self, timeout_ms: int = 3000) -> ElementWaitResult:
+        return self._req("wait.hidden", timeoutMs=timeout_ms)
+
+    def wait_exists(self, timeout_ms: int = 3000) -> ElementWaitResult:
+        return self._req("wait.exists", timeoutMs=timeout_ms)
+
+    def wait_enabled(self, timeout_ms: int = 3000) -> ElementWaitResult:
+        return self._req("wait.enabled", timeoutMs=timeout_ms)

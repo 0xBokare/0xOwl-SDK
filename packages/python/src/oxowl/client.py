@@ -1,4 +1,5 @@
 """Single-reader local transport with bounded pending requests and explicit operation handles."""
+
 from __future__ import annotations
 
 import concurrent.futures
@@ -20,11 +21,32 @@ from urllib.parse import urlsplit
 from .contracts import CAPABILITIES, LIMITS, METHODS, PARAMS, PIN, RESULTS, valid
 from .errors import OwlError, error
 
-CONTROL = frozenset(("protocol.info", "session.info", "session.capabilities", "session.disconnect",
-                     "request.cancel", "events.subscribe", "events.unsubscribe"))
-PRE_DISPATCH = frozenset(('INVALID_REQUEST','UNSUPPORTED_METHOD','AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED','CAPABILITY_DENIED','PRIVATE_TAB_DENIED','OPERATION_BUSY','RATE_LIMITED'))
+CONTROL = frozenset(
+    (
+        "protocol.info",
+        "session.info",
+        "session.capabilities",
+        "session.disconnect",
+        "request.cancel",
+        "events.subscribe",
+        "events.unsubscribe",
+    )
+)
+PRE_DISPATCH = frozenset(
+    (
+        "INVALID_REQUEST",
+        "UNSUPPORTED_METHOD",
+        "AUTHENTICATION_REQUIRED",
+        "AUTHENTICATION_FAILED",
+        "CAPABILITY_DENIED",
+        "PRIVATE_TAB_DENIED",
+        "OPERATION_BUSY",
+        "RATE_LIMITED",
+    )
+)
 EVENT_LIMIT = 100
 MAX_PENDING = 4
+
 
 def hidden_pair() -> str:
     with warnings.catch_warnings():
@@ -34,20 +56,27 @@ def hidden_pair() -> str:
         except (getpass.GetPassWarning, EOFError, OSError):
             raise error("AUTHENTICATION_FAILED") from None
 
+
 def endpoint_identity(path: str) -> tuple[int, int, int, int]:
     try:
         if sys.platform != "linux" or not os.path.isabs(path) or len(os.fsencode(path)) > 107:
             raise ValueError()
         parent = os.path.dirname(path)
         d, s = os.lstat(parent), os.lstat(path)
-        if (not stat.S_ISDIR(d.st_mode) or not stat.S_ISSOCK(s.st_mode)
-                or d.st_uid != os.getuid() or s.st_uid != os.getuid()
-                or stat.S_IMODE(d.st_mode) != 0o700 or stat.S_IMODE(s.st_mode) != 0o600
-                or os.path.realpath(path) != path):
+        if (
+            not stat.S_ISDIR(d.st_mode)
+            or not stat.S_ISSOCK(s.st_mode)
+            or d.st_uid != os.getuid()
+            or s.st_uid != os.getuid()
+            or stat.S_IMODE(d.st_mode) != 0o700
+            or stat.S_IMODE(s.st_mode) != 0o600
+            or os.path.realpath(path) != path
+        ):
             raise ValueError()
         return d.st_dev, d.st_ino, s.st_dev, s.st_ino
     except (OSError, ValueError):
         raise error("ENDPOINT_INVALID") from None
+
 
 def _pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
@@ -57,8 +86,10 @@ def _pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
         result[k] = v
     return result
 
+
 def _constant(_: str) -> Any:
     raise ValueError("non-finite number")
+
 
 @dataclass(repr=False)
 class _Pending:
@@ -67,20 +98,25 @@ class _Pending:
     deadline: float
     uncertain: bool
 
+
 class Operation:
     """Wait or cancel by the original request ID; cancellation is not rollback."""
+
     def __init__(self, client: Client, request_id: str, pending: _Pending):
         self._client = client
         self.id = request_id
         self._pending = pending
+
     def result(self) -> Any:
         try:
             return self._pending.future.result(max(0, self._pending.deadline - time.monotonic()))
         except concurrent.futures.TimeoutError:
             self._client._terminate("CLIENT_TIMEOUT")
             raise error("CLIENT_TIMEOUT", self.id, self._pending.uncertain) from None
+
     def cancel(self) -> dict[str, Any]:
         return self._client.request("request.cancel", {"id": self.id})
+
 
 class Client:
     def __init__(self, path: str, instance: str):
@@ -155,8 +191,11 @@ class Client:
                         raise ValueError("oversized")
                     buffer.extend(data)
                     if final:
-                        value = json.loads(buffer.decode("utf-8", "strict"), object_pairs_hook=_pairs,
-                                           parse_constant=_constant)
+                        value = json.loads(
+                            buffer.decode("utf-8", "strict"),
+                            object_pairs_hook=_pairs,
+                            parse_constant=_constant,
+                        )
                         buffer.clear()
                         self._receive(value)
                         if self.closed:
@@ -205,21 +244,28 @@ class Client:
                 if not valid("response", value):
                     raise ValueError()
                 result = value["result"]
-                if not (valid("connectResult", result) if p.method == "session.connect"
-                        else RESULTS[p.method].is_valid(result)):
+                if not (
+                    valid("connectResult", result)
+                    if p.method == "session.connect"
+                    else RESULTS[p.method].is_valid(result)
+                ):
                     raise ValueError()
-                if p.method != 'session.connect':
+                if p.method != "session.connect":
                     self._validate_scope_result(p.method, result)
                 self._pending.pop(request_id)
                 p.future.set_result(result)
 
     def _validate_scope_result(self, method: str, value: Any) -> None:
         if method == "session.info":
-            if (value["id"] != self._session or value["target"] != self._target
-                    or value["expires"] != self._expires or set(value["capabilities"]) != set(self._caps)
-                    or len(value["capabilities"]) != len(self._caps)
-                    or value["quota"]["requestsRemaining"] > LIMITS["requests"]
-                    or value["quota"]["mutationsRemaining"] > LIMITS["mutations"]):
+            if (
+                value["id"] != self._session
+                or value["target"] != self._target
+                or value["expires"] != self._expires
+                or set(value["capabilities"]) != set(self._caps)
+                or len(value["capabilities"]) != len(self._caps)
+                or value["quota"]["requestsRemaining"] > LIMITS["requests"]
+                or value["quota"]["mutationsRemaining"] > LIMITS["mutations"]
+            ):
                 raise ValueError("Session scope mismatch")
         elif method == "session.capabilities":
             if set(value) != set(self._caps) or len(value) != len(self._caps):
@@ -236,8 +282,9 @@ class Client:
         with self._lock:
             if self._closed:
                 raise error(self._reason)
-            if len(self._pending) >= MAX_PENDING or (method not in CONTROL and
-                    any(p.method not in CONTROL for p in self._pending.values())):
+            if len(self._pending) >= MAX_PENDING or (
+                method not in CONTROL and any(p.method not in CONTROL for p in self._pending.values())
+            ):
                 raise error("CLIENT_BUSY")
             if self._requests >= LIMITS["requests"]:
                 raise error("RATE_LIMITED")
@@ -257,13 +304,19 @@ class Client:
                 if not valid("request", msg) or not PARAMS[method].is_valid(params):
                     raise error("INVALID_REQUEST")
             try:
-                payload = json.dumps(msg, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+                payload = json.dumps(msg, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode(
+                    "utf-8"
+                )
             except (TypeError, ValueError, UnicodeError, RecursionError):
                 raise error("INVALID_REQUEST") from None
             if len(payload) > LIMITS["frame"]:
                 raise error("PAYLOAD_TOO_LARGE")
-            p = _Pending(method, concurrent.futures.Future(), time.monotonic() + timeout,
-                         method in METHODS and METHODS[method]["kind"] != "read")
+            p = _Pending(
+                method,
+                concurrent.futures.Future(),
+                time.monotonic() + timeout,
+                method in METHODS and METHODS[method]["kind"] != "read",
+            )
             self._pending[request_id] = p
             self._requests += 1
         # Serialized bounded send; never queue an unbounded number of callers.
@@ -284,24 +337,40 @@ class Client:
             try:
                 pair = provider()
             except Exception:
-                raise error('AUTHENTICATION_FAILED') from None
-            result = self._start("session.connect", {"instance": self.instance, "pair": pair,
-                                  "label": label, "capabilities": caps}, 65).result()
+                raise error("AUTHENTICATION_FAILED") from None
+            result = self._start(
+                "session.connect",
+                {"instance": self.instance, "pair": pair, "label": label, "capabilities": caps},
+                65,
+            ).result()
             del pair
             target = result["target"]
             try:
                 origin = urlsplit(target["origin"])
             except ValueError:
-                raise error('INVALID_RESPONSE') from None
-            if (origin.scheme not in ("http", "https") or not origin.hostname or origin.username is not None
-                    or origin.password is not None or origin.path or origin.query or origin.fragment):
+                raise error("INVALID_RESPONSE") from None
+            if (
+                origin.scheme not in ("http", "https")
+                or not origin.hostname
+                or origin.username is not None
+                or origin.password is not None
+                or origin.path
+                or origin.query
+                or origin.fragment
+            ):
                 raise error("INVALID_RESPONSE")
-            if (result["instance"] != self.instance or result["id"] != result["session"]
-                    or set(result["capabilities"]) != set(caps) or len(result["capabilities"]) != len(caps)
-                    or result["expires"] <= time.time() * 1000 or result["expires"] > time.time() * 1000 + LIMITS["sessionMs"] + 1000
-                    or result["label"] != label or result["operation"] is not None
-                    or result["quota"]["requestsRemaining"] > LIMITS["requests"]
-                    or result["quota"]["mutationsRemaining"] > LIMITS["mutations"]):
+            if (
+                result["instance"] != self.instance
+                or result["id"] != result["session"]
+                or set(result["capabilities"]) != set(caps)
+                or len(result["capabilities"]) != len(caps)
+                or result["expires"] <= time.time() * 1000
+                or result["expires"] > time.time() * 1000 + LIMITS["sessionMs"] + 1000
+                or result["label"] != label
+                or result["operation"] is not None
+                or result["quota"]["requestsRemaining"] > LIMITS["requests"]
+                or result["quota"]["mutationsRemaining"] > LIMITS["mutations"]
+            ):
                 raise error("INVALID_RESPONSE")
             with self._lock:
                 if self._closed:
@@ -336,7 +405,7 @@ class Client:
                 if self.closed or time.monotonic() >= deadline:
                     return None
                 try:
-                    return self._events.get(timeout=min(.1, max(0, deadline - time.monotonic())))
+                    return self._events.get(timeout=min(0.1, max(0, deadline - time.monotonic())))
                 except queue.Empty:
                     pass
 

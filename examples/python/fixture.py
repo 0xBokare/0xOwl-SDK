@@ -1,4 +1,5 @@
 """Installed SDK example. Write operations are for the controlled local fixture only."""
+
 import csv
 import json
 import sys
@@ -8,21 +9,30 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from oxowl import Browser, OperationCancelledError, OwlError
 
+
 def pipe_code():
     # Explicit fixture harness only, not a default credential source.
     return sys.stdin.readline(66).strip()
+
 
 def main():
     started = time.perf_counter()
     cpu = time.process_time()
     socket_path, instance = sys.argv[1:3]
     provider = None if sys.stdin.isatty() else pipe_code
-    with Browser.connect(socket_path, instance, label="Installed Python SDK",
-                         capabilities=["metadata","discover","interact","extract","events"],
-                         credential_provider=provider) as browser:
+    with Browser.connect(
+        socket_path,
+        instance,
+        label="Installed Python SDK",
+        capabilities=["metadata", "discover", "interact", "extract", "events"],
+        credential_provider=provider,
+    ) as browser:
         page = browser.authorized_tab()
         origin = page.origin()
-        if urlsplit(origin).hostname != "127.0.0.1" or page.title() != "0xOwl protocol fixture":
+        if (
+            urlsplit(origin).hostname != "127.0.0.1"
+            or page.title() != "0xOwl protocol fixture"
+        ):
             raise RuntimeError("Controlled fixture required")
         print("PYTHON_TITLE", page.title(), flush=True)
         browser.subscribe()
@@ -35,18 +45,26 @@ def main():
             button.click()
             page.wait_for_text("Result " + value)
         tables = page.extract_tables()
-        processed = list(dict.fromkeys(row[0] for table in tables for row in table
-                                       if len(row) >= 2 and row[1] == "Processed"))
+        processed = list(
+            dict.fromkeys(
+                row[0]
+                for table in tables
+                for row in table
+                if len(row) >= 2 and row[1] == "Processed"
+            )
+        )
         assert "two" in processed
         print("PYTHON_TABLE", json.dumps(tables), flush=True)
         print("PYTHON_PROCESSED", json.dumps(processed), flush=True)
         out = Path(__file__).with_name("python-output.json")
-        out.write_text(json.dumps(processed, indent=2)+"\n")
+        out.write_text(json.dumps(processed, indent=2) + "\n")
         with out.with_suffix(".csv").open("w", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(["query"])
             writer.writerows([value] for value in processed)
-        op = browser.start("wait.text", {"text":"sdk-absent-fixture-marker","timeoutMs":5000})
+        op = browser.start(
+            "wait.text", {"text": "sdk-absent-fixture-marker", "timeoutMs": 5000}
+        )
         while True:
             event = browser.next_event(5)
             assert event is not None
@@ -69,14 +87,26 @@ def main():
             before = time.perf_counter()
             page.title()
             samples.append((time.perf_counter() - before) * 1000)
-            time.sleep(.12)
+            time.sleep(0.12)
         samples.sort()
-        print('PYTHON_METRICS', json.dumps({'readCount':len(samples),'p50Ms':samples[2],'p95Ms':samples[-1],
-            'maxRssKiB':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-            'cpuMs':(time.process_time()-cpu)*1000,'elapsedMs':(time.perf_counter()-started)*1000}), flush=True)
+        print(
+            "PYTHON_METRICS",
+            json.dumps(
+                {
+                    "readCount": len(samples),
+                    "p50Ms": samples[2],
+                    "p95Ms": samples[-1],
+                    "maxRssKiB": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                    "cpuMs": (time.process_time() - cpu) * 1000,
+                    "elapsedMs": (time.perf_counter() - started) * 1000,
+                }
+            ),
+            flush=True,
+        )
         print("PYTHON_EVENT_CANCEL_PASS", flush=True)
         print("PYTHON_FIXTURE_PASS", flush=True)
     print("PYTHON_CLIENT_PASS", flush=True)
+
 
 if __name__ == "__main__":
     try:

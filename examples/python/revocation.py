@@ -1,8 +1,14 @@
 """Explicit revocation demonstration; read-only."""
+
 import sys
 from oxowl import Browser, OwlError
 
-with Browser.connect(sys.argv[1], sys.argv[2], capabilities=["metadata","events"], label="Python revocation fixture") as browser:
+with Browser.connect(
+    sys.argv[1],
+    sys.argv[2],
+    capabilities=["metadata", "events"],
+    label="Python revocation fixture",
+) as browser:
     browser.subscribe()
     print("SDK_REVOCATION_READY", flush=True)
     for event in browser.events(15):
