@@ -49,6 +49,7 @@ interface Pending {
   resolve: (value: any) => void;
   reject: (reason: unknown) => void;
   timer: NodeJS.Timeout;
+  deadline: number;
   uncertain: boolean;
 }
 function identity(path: string): string {
@@ -314,6 +315,10 @@ export class Client {
         }
         const p = this.#pending.get(value.id);
         if (!p) throw Error();
+        if (performance.now() >= p.deadline) {
+          this.terminate("CLIENT_TIMEOUT");
+          return;
+        }
         if (Object.hasOwn(value, "error")) {
           if (!valid("failure", value)) throw Error();
           this.#pending.delete(value.id);
@@ -430,6 +435,7 @@ export class Client {
         resolve,
         reject,
         timer,
+        deadline: performance.now() + timeout,
         uncertain:
           Object.hasOwn(METHODS, method) && METHODS[method].kind !== "read",
       });

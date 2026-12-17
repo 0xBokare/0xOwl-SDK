@@ -132,6 +132,9 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
                         )
                     elif scenario == "unknown-event":
                         send({"version": 1, "event": "evil", "sequence": 1, "data": {}})
+                    elif scenario == "overflow":
+                        for _ in range(101):
+                            event("operation.completed", {"id": q["id"]})
                     elif scenario == "duplicate":
                         result(q, {"title": "fixture"})
                         result(q, {"title": "fixture"})

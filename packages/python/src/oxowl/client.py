@@ -234,6 +234,9 @@ class Client:
             if not isinstance(request_id, str) or request_id not in self._pending:
                 raise ValueError()
             p = self._pending[request_id]
+            if p.deadline <= time.monotonic():
+                self._terminate("CLIENT_TIMEOUT")
+                return
             if "error" in value:
                 if not valid("failure", value):
                     raise ValueError()

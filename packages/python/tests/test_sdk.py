@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
@@ -163,6 +164,29 @@ class SDKTests(unittest.TestCase):
             with self.assertRaises(OwlError) as e:
                 b.request("element.click", {"ref": "@0123456789abcdef-1"})
             self.assertTrue(e.exception.prior_effects_may_remain)
+
+    def test_duplicate_response_and_event_overflow(self):
+        with peer("duplicate") as path, connect(path) as b:
+            self.assertEqual(b.authorized_tab().title(), "fixture")
+            deadline = time.monotonic() + 2
+            while not b.closed and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(b.closed)
+            with self.assertRaises(InvalidResponseError):
+                b.authorized_tab().title()
+        with peer("overflow") as path, connect(path) as b:
+            with self.assertRaises(OwlError) as e:
+                b.authorized_tab().title()
+            self.assertEqual(e.exception.code, "EVENT_OVERFLOW")
+            self.assertTrue(b.closed)
+
+    def test_request_quota_is_not_renewed(self):
+        with peer() as path, connect(path) as b:
+            for _ in range(CONTRACT["limits"]["requests"] - 3):
+                b.authorized_tab().title()
+            with self.assertRaises(OwlError) as e:
+                b.authorized_tab().title()
+            self.assertEqual(e.exception.code, "RATE_LIMITED")
 
     def test_denied_and_endpoint(self):
         with peer("bad-token") as path:

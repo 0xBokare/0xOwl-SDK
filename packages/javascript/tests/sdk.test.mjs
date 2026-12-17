@@ -227,3 +227,39 @@ test("malformed session credentials fail closed", async () =>
   peer("bad-token", async (path) =>
     assert.rejects(connect(path), { code: "INVALID_RESPONSE" }),
   ));
+
+test("duplicate response and event overflow close the peer", async () => {
+  await peer("duplicate", async (path) => {
+    const b = await connect(path);
+    try {
+      assert.equal(await b.authorizedTab().title(), "fixture");
+      const deadline = performance.now() + 2000;
+      while (!b.closed && performance.now() < deadline)
+        await new Promise((r) => setTimeout(r, 10));
+      assert(b.closed);
+      await assert.rejects(b.authorizedTab().title(), InvalidResponseError);
+    } finally {
+      await b.disconnect();
+    }
+  });
+  await peer("overflow", async (path) => {
+    const b = await connect(path);
+    try {
+      await assert.rejects(b.authorizedTab().title(), { code: "EVENT_OVERFLOW" });
+      assert(b.closed);
+    } finally {
+      await b.disconnect();
+    }
+  });
+});
+test("request quota is not renewed automatically", async () =>
+  peer("normal", async (path) => {
+    const b = await connect(path);
+    try {
+      for (let i = 0; i < CONTRACT.limits.requests - 3; i++)
+        await b.authorizedTab().title();
+      await assert.rejects(b.authorizedTab().title(), { code: "RATE_LIMITED" });
+    } finally {
+      await b.disconnect();
+    }
+  }));
