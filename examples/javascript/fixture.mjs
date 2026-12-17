@@ -1,0 +1,34 @@
+import {Browser,OperationCancelledError,OwlError} from "@0xowl/sdk";
+import {writeFileSync} from "node:fs";
+import {createInterface} from "node:readline";
+async function pipeCode(){
+ const r=createInterface({input:process.stdin,crlfDelay:Infinity});
+ try{for await(const line of r){if(line.length!==64)throw Error("Pairing input invalid");return line;}}finally{r.close();}
+ throw Error("Pairing input missing");
+}
+const [socketPath,instance]=process.argv.slice(2);
+const prefix="NODE";
+let browser;
+try{
+ browser=await Browser.connect({socketPath,instance,label:"Installed Node SDK",capabilities:["metadata","discover","interact","extract","events"],...(process.stdin.isTTY?{}:{credentialProvider:pipeCode})});
+ const page=browser.authorizedTab();
+ if(new URL(await page.origin()).hostname!=="127.0.0.1"||await page.title()!=="0xOwl protocol fixture")throw Error("Controlled fixture required");
+ console.log(prefix+"_TITLE",await page.title());
+ await browser.subscribe();
+ const scan=await page.scan();console.log(prefix+"_DISCOVERY",scan.elements.length);
+ const field=await page.findOne("Search fixture","textbox"),button=await page.findOne("Run fixture","button");
+ for(const value of ["alpha","beta"]){await field.fill(value);await button.click();await page.waitForText("Result "+value);}
+ const tables=await page.extractTables(),processed=[...new Set(tables.flat().filter(r=>r[1]==="Processed").map(r=>r[0]))];
+ if(!processed.includes("beta"))throw Error("Missing fixture result");
+ console.log(prefix+"_TABLE",JSON.stringify(tables));console.log(prefix+"_PROCESSED",JSON.stringify(processed));
+ writeFileSync(new URL("./node-output.json",import.meta.url),JSON.stringify(processed,null,2)+"\n");
+ writeFileSync(new URL("./node-output.csv",import.meta.url),"query\n"+processed.map(v=>'"'+v.replaceAll('"','""')+'"').join("\n")+"\n");
+ const op=browser.start("wait.text",{text:"sdk-absent-fixture-marker",timeoutMs:5000});
+ for(;;){const e=await browser.nextEvent();if(!e)throw Error("Missing start event");if(e.event==="operation.started"&&e.data.id===op.id)break;}
+ if(!(await op.cancel()).requested)throw Error("Cancellation rejected");
+ try{await op.result;throw Error("Wait not cancelled");}catch(e){if(!(e instanceof OperationCancelledError))throw e;}
+ for(;;){const e=await browser.nextEvent();if(!e)throw Error("Missing cancellation event");if(e.event==="operation.cancelled"&&e.data.id===op.id)break;}
+ await browser.unsubscribe();console.log(prefix+"_EVENT_CANCEL_PASS");console.log(prefix+"_FIXTURE_PASS");
+}catch(e){console.error(prefix+"_CLIENT_ERROR",e instanceof OwlError?e.code:"FAILED");process.exitCode=1;}
+finally{await browser?.disconnect();}
+if(!process.exitCode)console.log(prefix+"_CLIENT_PASS");
