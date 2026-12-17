@@ -1,5 +1,86 @@
 # 0xOwl SDK
 
-Official independent client libraries for the experimental 0xOwl local browser automation protocol. Development foundation only; no packages published.
+Official independent Python and Node.js client libraries for the **experimental** 0xOwl local browser automation protocol. Browse. Script. Automate. Investigate.
 
-Maintainer: 0xBokare. MIT.
+[Browser repository](https://github.com/0xBokare/zero-brouser) · [SDK draft PR](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
+
+## Status
+
+Version 0.0.1, protocol v1 experimental. Linux x64, Python 3.10+ (qualification matrix below), Node.js 22+ ESM, TypeScript declarations. No published packages. The browser must be separately running and the Automation Server explicitly enabled.
+
+## Local installation
+
+From this repository, using a Python virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install ./packages/python
+```
+
+For Node.js, build and pack locally:
+
+```bash
+cd packages/javascript
+npm ci
+npm run build
+npm pack
+```
+
+Install the produced tarball into a separate Node.js project with npm install /absolute/path/to/0xowl-sdk-0.0.1.tgz. Use ESM (.mjs or package type module). Do not install nonexistent registry releases. Kali users should use venv, not override externally managed system Python.
+
+## Connect
+
+Open a normal tab in 0xOwl, enable Automation Server, select Connect Application, copy the socket path and instance identifier, then enter the one-use code at the SDK's hidden prompt. Review the unverified application label, target and requested permissions in trusted browser settings. Additional reviewed write actions still require per-action approval. Never put credentials in argv, environment variables, logs or version control. Only socket path and instance are nonsecret connection arguments.
+
+### Python
+
+```python
+from oxowl import Browser
+
+with Browser.connect(socket_path, instance, capabilities=["metadata", "discover", "extract"]) as browser:
+    page = browser.authorized_tab()
+    print(page.title(), page.origin())
+    for element in page.scan().elements:
+        print(element.role, element.name)
+    print(page.extract_tables())
+```
+
+### JavaScript / TypeScript
+
+```typescript
+import { Browser } from "@0xowl/sdk";
+
+const browser = await Browser.connect({ socketPath, instance,
+  capabilities: ["metadata", "discover", "extract"] });
+try {
+  const page = browser.authorizedTab();
+  console.log(await page.title(), await page.origin());
+  for (const element of (await page.scan()).elements) {
+    console.log(element.role, element.name);
+  }
+  console.log(await page.extractTables());
+} finally {
+  await browser.disconnect();
+}
+```
+
+Use explicit credentialProvider (JavaScript) or credential_provider (Python) only if your application already has a safe, user-approved one-use credential handoff. Default access is metadata only.
+
+## Developer examples
+
+[Python](examples/python/) · [JavaScript](examples/javascript/) · [TypeScript](examples/typescript/). The fixture examples deliberately restrict writes to the controlled loopback browser test page. They demonstrate a small bounded form-testing loop, reviewed actions, wait, table processing, JSON/CSV files, events and cancellation. The native and packaged integration harness uses the installed wheel and npm tarball, not source imports.
+
+## API and security
+
+Read [API reference](docs/api.md), [authentication and security](docs/security.md), [development and testing](docs/development.md), and [compatibility](docs/protocol-compatibility.md).
+
+Only an explicitly approved normal tab/document/origin is accessible. URL means origin, not full URL. Cached find/list are not live selectors. A new scan can invalidate references, including from another client. Click dispatch is not business success. Cancellation is not rollback. Navigation can end the session. No automatic reconnect or retry, private tabs, arbitrary evaluation, raw CDP, generic IPC, remote shell, filesystem endpoint or cross-origin bypass.
+
+This is not Playwright or Selenium compatibility. Conditional page.loaded delivery, long native workloads, physical Kali, independent security/accessibility and public release gates remain separate. No public package or browser release authorized.
+
+## Development
+
+Install locked dependencies, verify generated contract, run tests and package checks. The browser repository is the only authoritative protocol source. See CONTRIBUTING.md and SECURITY.md. No CI publication credentials or publish jobs.
+
+MIT © 2026 0xBokare.

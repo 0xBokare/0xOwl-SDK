@@ -1,0 +1,4 @@
+prune tests
+prune build
+prune dist
+global-exclude *.py[cod]
