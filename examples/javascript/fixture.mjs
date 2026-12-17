@@ -7,6 +7,7 @@ async function pipeCode(){
  throw Error("Pairing input missing");
 }
 const [socketPath,instance]=process.argv.slice(2);
+const started=performance.now(),cpu=process.cpuUsage();
 const prefix="NODE";
 let browser;
 try{
@@ -28,7 +29,7 @@ try{
  if(!(await op.cancel()).requested)throw Error("Cancellation rejected");
  try{await op.result;throw Error("Wait not cancelled");}catch(e){if(!(e instanceof OperationCancelledError))throw e;}
  for(;;){const e=await browser.nextEvent();if(!e)throw Error("Missing cancellation event");if(e.event==="operation.cancelled"&&e.data.id===op.id)break;}
- await browser.unsubscribe();console.log(prefix+"_EVENT_CANCEL_PASS");console.log(prefix+"_FIXTURE_PASS");
+ await browser.unsubscribe();const samples=[];for(let i=0;i<5;i++){const before=performance.now();await page.title();samples.push(performance.now()-before);await new Promise(r=>setTimeout(r,120));}samples.sort((a,b)=>a-b);const used=process.cpuUsage(cpu);console.log(prefix+"_METRICS",JSON.stringify({readCount:5,p50Ms:samples[2],p95Ms:samples[4],maxRssKiB:process.resourceUsage().maxRSS,cpuMs:(used.user+used.system)/1000,elapsedMs:performance.now()-started}));console.log(prefix+"_EVENT_CANCEL_PASS");console.log(prefix+"_FIXTURE_PASS");
 }catch(e){console.error(prefix+"_CLIENT_ERROR",e instanceof OwlError?e.code:"FAILED");process.exitCode=1;}
 finally{await browser?.disconnect();}
 if(!process.exitCode)console.log(prefix+"_CLIENT_PASS");

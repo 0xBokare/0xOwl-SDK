@@ -11,6 +11,8 @@ python3 -m venv "$project/external/.venv"
 "$project/external/.venv/bin/pip" install --no-index --find-links "$project/wheelhouse" "$wheel"
 cp "$root/examples/python/fixture.py" "$root/examples/javascript/fixture.mjs" "$root/examples/typescript/fixture.mts" "$project/"
 cp "$project/fixture.py" "$project/fixture.mjs" "$project/external/"
+cp "$root/examples/python/revocation.py" "$project/external/revocation.py"
+cp "$root/examples/javascript/revocation.mjs" "$project/external/revocation.mjs"
 cp "$project/fixture.mts" "$project/external/typed.mts"
 (cd "$project/external"; npm init -y >/dev/null; npm install --ignore-scripts --no-audit "$tgz")
 cp "$root/packages/javascript/package.json" "$root/packages/javascript/package-lock.json" "$project/tools/"

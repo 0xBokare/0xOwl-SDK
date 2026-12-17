@@ -2,6 +2,8 @@
 import csv
 import json
 import sys
+import time
+import resource
 from pathlib import Path
 from urllib.parse import urlsplit
 from oxowl import Browser, OperationCancelledError, OwlError
@@ -11,6 +13,8 @@ def pipe_code():
     return sys.stdin.readline(66).strip()
 
 def main():
+    started = time.perf_counter()
+    cpu = time.process_time()
     socket_path, instance = sys.argv[1:3]
     provider = None if sys.stdin.isatty() else pipe_code
     with Browser.connect(socket_path, instance, label="Installed Python SDK",
@@ -60,6 +64,16 @@ def main():
             if event["event"] == "operation.cancelled" and event["data"]["id"] == op.id:
                 break
         browser.unsubscribe()
+        samples = []
+        for _ in range(5):
+            before = time.perf_counter()
+            page.title()
+            samples.append((time.perf_counter() - before) * 1000)
+            time.sleep(.12)
+        samples.sort()
+        print('PYTHON_METRICS', json.dumps({'readCount':len(samples),'p50Ms':samples[2],'p95Ms':samples[-1],
+            'maxRssKiB':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            'cpuMs':(time.process_time()-cpu)*1000,'elapsedMs':(time.perf_counter()-started)*1000}), flush=True)
         print("PYTHON_EVENT_CANCEL_PASS", flush=True)
         print("PYTHON_FIXTURE_PASS", flush=True)
     print("PYTHON_CLIENT_PASS", flush=True)

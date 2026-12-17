@@ -176,7 +176,8 @@ jobs:
       - name: Preserve only controlled output files
         if: always()
         run: |
-          mkdir -p sdk-output
+          mkdir -p sdk-output browser-evidence
+          if test -d .browser/test-diagnostics; then cp -a .browser/test-diagnostics/. browser-evidence/; fi
           for dir in /tmp/owl-sdk-project/native /tmp/owl-sdk-project/external; do
             for file in "$dir"/*-output.json "$dir"/*-output.csv; do
               if test -f "$file"; then cp "$file" "sdk-output/$(basename "$dir")-$(basename "$file")"; fi
@@ -187,6 +188,6 @@ jobs:
         with:
           name: sdk-browser-integration-evidence
           path: |
-            .browser/test-diagnostics/
+            browser-evidence/
             sdk-output/
           if-no-files-found: warn

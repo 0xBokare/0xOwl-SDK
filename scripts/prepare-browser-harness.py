@@ -34,20 +34,29 @@ src=replace_once(src,
 # tsc fixture.mts emits fixture.mjs, conflicting with JS example. Rename TS input and output.
 src=src.replace("'fixture.mjs.ts-not-used'","'typed.mjs'")
 src=replace_once(src,"script=path.join(__dirname,'reference-clients',file)","script=path.join(project,file)")
-src=replace_once(src,"assert.equal(await count(),label==='Python'?2:4);","assert.equal(await count(),label==='Python'?2:label==='Node'?4:6);assert(text.includes(marker+'_EVENT_CANCEL_PASS'));")
+src=replace_once(src,"assert.equal(await count(),label==='Python'?2:4);","assert.equal(await count(),label==='Python'?2:label==='Node'?4:6);assert(text.includes(marker+'_EVENT_CANCEL_PASS'));const metric=text.match(new RegExp(marker+'_METRICS (\\\\{[^\\\\r\\\\n]+\\\\})'));assert(metric,'Missing SDK client metrics');report.sdkMetrics??=[];report.sdkMetrics.push({language:label,source:'native',...JSON.parse(metric[1])});")
 src=replace_once(src," await stage('complete-method-registry',async()=>{",
     """ await stage('external-installed-sdk',async()=>{
   const sdkRoot=process.env.OWL_SDK_PROJECT,project=path.join(sdkRoot,'external');
   for(const [label,exe,file,marker] of [['Python',path.join(project,'.venv/bin/python'),'fixture.py','PYTHON'],['Node','node','fixture.mjs','NODE'],['TypeScript','node','typed.mjs','TYPESCRIPT']]){
    const pair=await issue(),script=path.join(project,file);let out='';
-   const child=spawn(exe,[script,pair.socketPath,pair.instance,'--fixture'],{cwd:project,stdio:['pipe','pipe','pipe']});
+   const child=spawn('script',['-qefc',[exe,script,pair.socketPath,pair.instance,'--fixture'].map(JSON.stringify).join(' '),'/dev/null'],{cwd:project,stdio:['pipe','pipe','pipe']});
    child.stdout.on('data',x=>out+=x);child.stderr.on('data',x=>out+=x);
    const done=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});done.catch(()=>{});
-   try{child.stdin.end(pair.code+'\\n');const d=dialog('allow','external-'+label.toLowerCase());await approvePending();await d;for(let i=1;i<4;i++)await dialog('allow');
-    assert.equal(await done,0);assert(out.includes(marker+'_CLIENT_PASS')&&out.includes(marker+'_EVENT_CANCEL_PASS'));assert(!out.includes(pair.code));console.log('SDK_EXTERNAL_PASS '+label);
-    assert.equal(await count(),label==='Python'?8:label==='Node'?10:12);report.clients.push({language:label,nativePty:false,installed:true,success:true});
+   try{await until(()=>out.includes('One-use pairing code (hidden):'),'external private prompt');child.stdin.write(pair.code+'\\n');const d=dialog('allow','external-'+label.toLowerCase());await approvePending();await d;for(let i=1;i<4;i++)await dialog('allow');
+    assert.equal(await done,0);assert(out.includes(marker+'_CLIENT_PASS')&&out.includes(marker+'_EVENT_CANCEL_PASS'));assert(!out.includes(pair.code));console.log('SDK_EXTERNAL_PASS '+label);const metric=out.match(new RegExp(marker+'_METRICS (\\\\{[^\\\\r\\\\n]+\\\\})'));assert(metric,'Missing SDK external metrics');report.sdkMetrics??=[];report.sdkMetrics.push({language:label,source:'external',...JSON.parse(metric[1])});
+    assert.equal(await count(),label==='Python'?8:label==='Node'?10:12);report.clients.push({language:label,nativePty:false,externalPty:true,installed:true,success:true});
     await until(async()=> (await status()).clients.length===0,'external disconnect');
    }finally{if(child.exitCode===null)child.kill();}
+  }
+ });
+ await stage('installed-sdk-revocation',async()=>{
+  const project=path.join(process.env.OWL_SDK_PROJECT,'external');
+  for(const [label,exe,file] of [['Python',path.join(project,'.venv/bin/python'),'revocation.py'],['Node','node','revocation.mjs']]){
+   const pair=await issue();let out='';const child=spawn('script',['-qefc',[exe,path.join(project,file),pair.socketPath,pair.instance].map(JSON.stringify).join(' '),'/dev/null'],{cwd:project,stdio:['pipe','pipe','pipe']});child.stdout.on('data',x=>out+=x);child.stderr.on('data',x=>out+=x);
+   const done=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});done.catch(()=>{});
+   try{await until(()=>out.includes('One-use pairing code (hidden):'),'revocation private prompt');child.stdin.write(pair.code+'\\n');await approvePending();await until(()=>out.includes('SDK_REVOCATION_READY'),'SDK subscription');await click('Revoke client');assert.equal(await done,0);assert(out.includes('SDK_REVOCATION_PASS '+label)&&!out.includes(pair.code));console.log('SDK_REVOCATION_PASS '+label);await until(async()=> (await status()).clients.length===0,'revoked SDK cleanup');}
+   finally{if(child.exitCode===null)child.kill();}
   }
  });
  await stage('complete-method-registry',async()=>{""")
