@@ -8,6 +8,7 @@ import {error} from "./errors.js";
 import type {Capability,ConnectResult,Method,Params,ProtocolEvent,Result} from "./generated.js";
 
 const CONTROL = new Set(["protocol.info","session.info","session.capabilities","session.disconnect","request.cancel","events.subscribe","events.unsubscribe"]);
+const PRE_DISPATCH=new Set(['INVALID_REQUEST','UNSUPPORTED_METHOD','AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED','CAPABILITY_DENIED','PRIVATE_TAB_DENIED','OPERATION_BUSY','USER_DENIED','RATE_LIMITED']);
 const EVENT_LIMIT = 100;
 export interface ConnectOptions {
   socketPath: string;
@@ -45,6 +46,7 @@ export class Operation<M extends Method> {
 }
 export class Client {
   #socket:Socket; #token:string|null=null; #session:string|null=null; #expires=0;
+  #target:ConnectResult['target']|null=null; #caps:Capability[]=[];
   #pending=new Map<string,Pending>(); #events:ProtocolEvent[]=[]; #waiters=new Set<()=>void>();
   #sequence=0; #buffer=Buffer.alloc(0); #closed=false; #reason="CONNECTION_CLOSED"; #requests=0;
   private constructor(socket:Socket,readonly instance:string){
@@ -66,13 +68,14 @@ export class Client {
         socket.once("connect",connected);socket.once("error",failed);socket.once("close",failed);
       });
       if(identity(options.socketPath)!==before)throw error("ENDPOINT_INVALID");
-      let pair=await (options.credentialProvider??hiddenPair)();
+      let pair:string;try{pair=await (options.credentialProvider??hiddenPair)();}catch{throw error('AUTHENTICATION_FAILED');}
       const handshake=client.exchange("session.connect",{instance:options.instance,pair,label:options.label??"Node SDK",capabilities:caps},65000);
       pair="";
       const result=await handshake.result as ConnectResult;
+      const origin=new URL(result.target.origin);if(!['http:','https:'].includes(origin.protocol)||origin.origin!==result.target.origin||origin.username||origin.password)throw error('INVALID_RESPONSE');
       if(client.closed||result.instance!==options.instance||result.session!==result.id||result.expires<=Date.now()||
-         result.capabilities.length!==caps.length||!caps.every(c=>result.capabilities.includes(c)))throw error("INVALID_RESPONSE");
-      client.#token=result.token;client.#session=result.session;client.#expires=result.expires;
+         result.capabilities.length!==caps.length||!caps.every(c=>result.capabilities.includes(c))||result.expires>Date.now()+LIMITS.sessionMs+1000||result.label!==(options.label??'Node SDK')||result.operation!==null||result.quota.requestsRemaining>LIMITS.requests||result.quota.mutationsRemaining>LIMITS.mutations)throw error("INVALID_RESPONSE");
+      client.#token=result.token;client.#session=result.session;client.#expires=result.expires;client.#target=result.target;client.#caps=caps;
       const info=await client.request("protocol.info",{});
       if(info.version!==1||info.instance!==options.instance||Object.keys(info.limits).length!==Object.keys(LIMITS).length||
          Object.entries(LIMITS).some(([k,v])=>(info.limits as Record<string,number>)[k]!==v))throw error("INCOMPATIBLE_BROWSER");
@@ -108,13 +111,22 @@ export class Client {
         const p=this.#pending.get(value.id);if(!p)throw Error();
         if(Object.hasOwn(value,"error")){
           if(!valid("failure",value))throw Error();
-          this.#pending.delete(value.id);clearTimeout(p.timer);p.reject(error(value.error.code,value.id,p.uncertain));
+          this.#pending.delete(value.id);clearTimeout(p.timer);p.reject(error(value.error.code,value.id,p.uncertain&&!PRE_DISPATCH.has(value.error.code)));
         }else{
           if(!valid("response",value)||!valid(p.method==="session.connect"?"connectResult":p.method+":result",value.result))throw Error();
+          if(p.method!=='session.connect')this.validateScope(p.method,value.result);
           this.#pending.delete(value.id);clearTimeout(p.timer);p.resolve(value.result);
         }
       }
     }catch{this.terminate("INVALID_RESPONSE");}
+  }
+  private validateScope(method:string,v:any){
+    const sameTarget=(x:any)=>this.#target!==null&&Object.entries(this.#target).every(([k,value])=>x[k]===value);
+    const sameCaps=(x:Capability[])=>x.length===this.#caps.length&&this.#caps.every(c=>x.includes(c));
+    if(method==='session.info'&&(v.id!==this.#session||!sameTarget(v.target)||v.expires!==this.#expires||!sameCaps(v.capabilities)||v.quota.requestsRemaining>LIMITS.requests||v.quota.mutationsRemaining>LIMITS.mutations))throw Error();
+    if(method==='session.capabilities'&&!sameCaps(v))throw Error();
+    if(['tab.info','page.info','tab.listAuthorized'].includes(method)&&!(method==='tab.listAuthorized'?v:[v]).every(sameTarget))throw Error();
+    if(method==='page.url'&&v.url!==this.#target?.origin)throw Error();
   }
   private exchange(method:string,params:unknown,timeout:number){
     if(this.closed)throw error(this.#reason);
@@ -134,7 +146,7 @@ export class Client {
       if(!valid("request",msg)||!valid(method+":params",params))throw error("INVALID_REQUEST");
     }
     let data:Buffer;
-    try{data=Buffer.from(JSON.stringify(msg)+"\n","utf8");}catch{throw error("INVALID_REQUEST");}
+    try{const encoded=JSON.stringify(msg);const wire=JSON.parse(encoded);if(!valid(method==="session.connect"?"connect":"request",wire)||(method!=="session.connect"&&!valid(method+":params",wire.params)))throw Error();data=Buffer.from(encoded+"\n","utf8");}catch{throw error("INVALID_REQUEST");}
     if(data.length-1>LIMITS.frame)throw error("PAYLOAD_TOO_LARGE");
     if(this.#socket.writableLength+data.length>LIMITS.frame*2){this.terminate("RATE_LIMITED");throw error("RATE_LIMITED");}
     const result=new Promise<any>((resolve,reject)=>{

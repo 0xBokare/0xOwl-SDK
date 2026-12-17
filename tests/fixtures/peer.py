@@ -43,7 +43,8 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
                         fail(q, "AUTHENTICATION_FAILED")
                         break
                     session["capabilities"] = q["params"]["capabilities"]
-                    result(q,{**session,"session":session["id"],"token":"0"*64,"instance":q["params"]["instance"]})
+                    session["label"] = q["params"]["label"]
+                    result(q,{**session,"session":session["id"],"token":"invalid" if scenario=="bad-token" else "0"*64,"instance":q["params"]["instance"]})
                 elif m == "protocol.info":
                     result(q,{"version":1,"instance":q["instance"],"limits":contract["limits"]})
                 elif m == "browser.version":
@@ -52,6 +53,12 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
                     result(q,session)
                 elif m == "session.capabilities":
                     result(q,session["capabilities"])
+                elif m in ("page.info","tab.info"):
+                    result(q,{**target,"title":"Fixture"})
+                elif m == "tab.listAuthorized":
+                    result(q,[{**target,"title":"Fixture"}])
+                elif m == "page.url":
+                    result(q,{"url":target["origin"]})
                 elif m == "session.disconnect":
                     result(q,{"disconnected":True})
                     event("session.ended",{"reason":"SESSION_DISCONNECTED"})
@@ -83,8 +90,10 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
                     # Fragment one response to exercise stream framing.
                     msg=(json.dumps({"version":1,"id":q["id"],"result":{"title":"Fixture"}})+"\n").encode()
                     conn.sendall(msg[:7]);conn.sendall(msg[7:])
-                elif m == "element.find":
-                    result(q,{"elements":[]})
+                elif m in ("page.scan","element.list","element.find"):
+                    row={"ref":"@0123456789abcdef-1","tag":"button","role":"button","name":"Fixture button","visible":True,"enabled":True,"frame":"main","generation":1}
+                    rows=[] if m=="element.find" and q["params"]["name"]=="missing" else [row,row] if m=="element.find" and q["params"]["name"]=="duplicate" else [row]
+                    result(q,{"elements":rows,**({"generation":1,"possiblyTruncated":False} if m=="page.scan" else {})})
                 elif m == "element.click" and scenario=="drop-write":
                     break
                 else:

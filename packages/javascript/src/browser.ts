@@ -19,6 +19,7 @@ export class Browser {
   subscribe(){return this.request("events.subscribe",{});}
   unsubscribe(){return this.request("events.unsubscribe",{});}
   nextEvent(timeoutMs?:number):Promise<ProtocolEvent|null>{return this.client.nextEvent(timeoutMs);}
+  async *events(timeoutMs=5000):AsyncGenerator<ProtocolEvent>{for(;;){const event=await this.nextEvent(timeoutMs);if(event===null)return;yield event;}}
   disconnect(){return this.client.close();}
   async [Symbol.asyncDispose](){await this.disconnect();}
 }

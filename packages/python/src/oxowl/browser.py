@@ -1,7 +1,7 @@
 """Idiomatic wrappers; no automatic discovery, renewal or action retry."""
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, Iterator, Sequence
 from .client import Client, Operation, hidden_pair
 from .errors import error
 from .types import (ActionResult, Capability, Direction, ElementInfo, ElementWaitResult, Image,
@@ -35,6 +35,9 @@ class Browser:
     def subscribe(self) -> None: self.request("events.subscribe")
     def unsubscribe(self) -> None: self.request("events.unsubscribe")
     def next_event(self, timeout: float = 5) -> dict[str, Any] | None: return self._client.next_event(timeout)
+    def events(self, timeout: float = 5) -> Iterator[dict[str, Any]]:
+        while (event := self.next_event(timeout)) is not None:
+            yield event
     def disconnect(self) -> None: self._client.close()
 
 @dataclass(frozen=True)
@@ -77,7 +80,8 @@ class Page:
 
 class Element:
     def __init__(self, page: Page, info: ElementInfo):
-        self._page, self._info = page, dict(info)
+        self._page = page
+        self._info: ElementInfo = info.copy()
     @property
     def ref(self) -> str: return self._info["ref"]
     @property

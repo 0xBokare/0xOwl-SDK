@@ -58,6 +58,26 @@ class SDKTests(unittest.TestCase):
             with self.assertRaises(OwlError) as e:b.request("page.title",{"extra":True})
             self.assertEqual(e.exception.code,"INVALID_REQUEST")
         self.assertTrue(b.closed)
+    def test_wrappers(self):
+        with peer() as path, connect(path) as b:
+            p=b.authorized_tab()
+            self.assertEqual(p.origin(),"http://127.0.0.1:1234")
+            self.assertEqual(p.info()["tabId"],1)
+            self.assertEqual(p.tab_info()["tabId"],1)
+            self.assertEqual(b.authorized_tabs()[0]["tabId"],1)
+            e=p.scan().elements[0]
+            self.assertEqual(e.ref,p.elements()[0].ref)
+            self.assertEqual(e.ref,p.find_one("Fixture button").ref)
+            self.assertEqual(len(p.find_all("duplicate")),2)
+            for name in ("missing","duplicate"):
+                with self.assertRaises(OwlError):p.find_one(name)
+            self.assertTrue(e.exists())
+            e.info()
+            for action in (e.click,e.double_click,e.clear,e.focus,e.hover,e.check,e.uncheck,e.highlight,
+                           e.wait_visible,e.wait_hidden,e.wait_exists,e.wait_enabled):action()
+            e.fill("fixture");e.select("fixture");e.press("Enter")
+            p.scroll("bottom");p.wait_for_text("fixture");p.extract_text();p.extract_links();p.extract_images();p.extract_tables()
+            p.navigate("http://127.0.0.1:1234/next");p.reload()
     def test_cancel(self):
         with peer() as path, connect(path) as b:
             b.subscribe()
@@ -82,6 +102,8 @@ class SDKTests(unittest.TestCase):
             with self.assertRaises(OwlError) as e:b.request("element.click",{"ref":"@0123456789abcdef-1"})
             self.assertTrue(e.exception.prior_effects_may_remain)
     def test_denied_and_endpoint(self):
+        with peer("bad-token") as path:
+            with self.assertRaises(InvalidResponseError):connect(path)
         with peer("denied") as path:
             with self.assertRaises(OwlError) as e:connect(path)
             self.assertEqual(e.exception.code,"AUTHENTICATION_FAILED")

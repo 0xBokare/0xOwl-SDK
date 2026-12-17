@@ -15,12 +15,14 @@ import uuid
 import warnings
 from dataclasses import dataclass
 from typing import Any, Callable, Sequence
+from urllib.parse import urlsplit
 
 from .contracts import CAPABILITIES, LIMITS, METHODS, PARAMS, PIN, RESULTS, valid
 from .errors import OwlError, error
 
 CONTROL = frozenset(("protocol.info", "session.info", "session.capabilities", "session.disconnect",
                      "request.cancel", "events.subscribe", "events.unsubscribe"))
+PRE_DISPATCH = frozenset(('INVALID_REQUEST','UNSUPPORTED_METHOD','AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED','CAPABILITY_DENIED','PRIVATE_TAB_DENIED','OPERATION_BUSY','USER_DENIED','RATE_LIMITED'))
 EVENT_LIMIT = 100
 MAX_PENDING = 4
 
@@ -197,7 +199,8 @@ class Client:
                 if not valid("failure", value):
                     raise ValueError()
                 self._pending.pop(request_id)
-                p.future.set_exception(error(value["error"]["code"], request_id, p.uncertain))
+                code = value["error"]["code"]
+                p.future.set_exception(error(code, request_id, p.uncertain and code not in PRE_DISPATCH))
             else:
                 if not valid("response", value):
                     raise ValueError()
@@ -205,8 +208,28 @@ class Client:
                 if not (valid("connectResult", result) if p.method == "session.connect"
                         else RESULTS[p.method].is_valid(result)):
                     raise ValueError()
+                if p.method != 'session.connect':
+                    self._validate_scope_result(p.method, result)
                 self._pending.pop(request_id)
                 p.future.set_result(result)
+
+    def _validate_scope_result(self, method: str, value: Any) -> None:
+        if method == "session.info":
+            if (value["id"] != self._session or value["target"] != self._target
+                    or value["expires"] != self._expires or set(value["capabilities"]) != set(self._caps)
+                    or len(value["capabilities"]) != len(self._caps)
+                    or value["quota"]["requestsRemaining"] > LIMITS["requests"]
+                    or value["quota"]["mutationsRemaining"] > LIMITS["mutations"]):
+                raise ValueError("Session scope mismatch")
+        elif method == "session.capabilities":
+            if set(value) != set(self._caps) or len(value) != len(self._caps):
+                raise ValueError("Capability mismatch")
+        elif method in ("tab.info", "page.info", "tab.listAuthorized"):
+            rows = value if method == "tab.listAuthorized" else [value]
+            if self._target is None or any(any(row[k] != v for k, v in self._target.items()) for row in rows):
+                raise ValueError("Target scope mismatch")
+        elif method == "page.url" and (self._target is None or value["url"] != self._target["origin"]):
+            raise ValueError("Origin mismatch")
 
     def _start(self, method: str, params: dict[str, Any], timeout: float) -> Operation:
         request_id = uuid.uuid4().hex
@@ -258,14 +281,24 @@ class Client:
         if not caps or len(set(caps)) != len(caps) or any(c not in CAPABILITIES for c in caps):
             raise error("INVALID_REQUEST")
         try:
-            pair = provider()
+            try:
+                pair = provider()
+            except Exception:
+                raise error('AUTHENTICATION_FAILED') from None
             result = self._start("session.connect", {"instance": self.instance, "pair": pair,
                                   "label": label, "capabilities": caps}, 65).result()
             del pair
             target = result["target"]
+            origin = urlsplit(target["origin"])
+            if (origin.scheme not in ("http", "https") or not origin.hostname or origin.username is not None
+                    or origin.password is not None or origin.path or origin.query or origin.fragment):
+                raise error("INVALID_RESPONSE")
             if (result["instance"] != self.instance or result["id"] != result["session"]
                     or set(result["capabilities"]) != set(caps) or len(result["capabilities"]) != len(caps)
-                    or result["expires"] <= time.time() * 1000):
+                    or result["expires"] <= time.time() * 1000 or result["expires"] > time.time() * 1000 + LIMITS["sessionMs"] + 1000
+                    or result["label"] != label or result["operation"] is not None
+                    or result["quota"]["requestsRemaining"] > LIMITS["requests"]
+                    or result["quota"]["mutationsRemaining"] > LIMITS["mutations"]):
                 raise error("INVALID_RESPONSE")
             with self._lock:
                 if self._closed:
