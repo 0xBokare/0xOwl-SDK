@@ -1,4 +1,4 @@
-name: Acquire pinned contract and dependency lock
+name: Refresh verified contract and patched dependency lock
 on:
   push:
     branches: [phase-14/sdk-foundation]
@@ -24,7 +24,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --prefix .browser
       - run: bash scripts/sync-contract.sh .browser
-      - run: npm install --package-lock-only --ignore-scripts --prefix packages/javascript
+      - run: npm install --package-lock-only --ignore-scripts --prefix packages/javascript && npm audit --prefix packages/javascript --audit-level=moderate
       - name: Emit public generated files for review
         run: |
           node --input-type=module <<'JS'
