@@ -18,12 +18,21 @@ src=replace_once(src,
     """  const sdkRoot=process.env.OWL_SDK_PROJECT;
   assert(sdkRoot&&fs.existsSync(sdkRoot));
   const project=path.join(sdkRoot,'native');const q=JSON.stringify;
-  const setup='mkdir -p '+q(project)+' && cd '+q(project)+' && python3 -m venv .venv && .venv/bin/python -m pip install --no-index --find-links '+q(path.join(sdkRoot,'wheelhouse'))+' '+q(process.env.OWL_SDK_WHEEL)+' && npm init -y >/dev/null && npm install --offline --ignore-scripts --no-audit '+q(process.env.OWL_SDK_TARBALL)+' && cp '+q(path.join(sdkRoot,'fixture.py'))+' '+q(path.join(sdkRoot,'fixture.mjs'))+' '+q(path.join(sdkRoot,'fixture.mts'))+' . && node '+q(path.join(sdkRoot,'tools/node_modules/typescript/bin/tsc'))+' --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --typeRoots '+q(path.join(sdkRoot,'tools/node_modules/@types'))+' fixture.mts && echo SDK_NATIVE_INSTALL_PASS';
-  await input(setup+'\\n');await until(async()=> (await output()).includes('SDK_NATIVE_INSTALL_PASS')&& (await output()).split('SDK_NATIVE_INSTALL_PASS').length>=3,'SDK project installation and TypeScript compilation',40000);
+  const setup=async(name,command)=>{
+   const marker=path.join(project,'.'+name+'-ready');
+   const line='('+command+') && touch '+q(marker);
+   await input(line+'\\n');
+   try{await until(()=>fs.existsSync(marker),'native setup '+name,60000);}
+   catch(e){console.error('SDK_NATIVE_SETUP_DIAGNOSTIC '+name+' '+JSON.stringify((await output()).slice(-10000)));throw e;}
+   console.log('SDK_NATIVE_SETUP_PASS '+name);
+  };
+  await setup('python','mkdir -p '+q(project)+' && cd '+q(project)+' && python3 -m venv .venv && .venv/bin/python -m pip install --no-index --find-links '+q(path.join(sdkRoot,'wheelhouse'))+' '+q(process.env.OWL_SDK_WHEEL)+' && .venv/bin/python -c '+q('import oxowl; assert oxowl.__version__=="0.0.1"'));
+  await setup('node','cd '+q(project)+' && npm init -y >/dev/null && npm install --offline --ignore-scripts --no-audit '+q(process.env.OWL_SDK_TARBALL)+' && test -f node_modules/@0xowl/sdk/dist/index.js');
+  await setup('typescript','cd '+q(project)+' && cp '+q(path.join(sdkRoot,'fixture.py'))+' '+q(path.join(sdkRoot,'fixture.mjs'))+' . && cp '+q(path.join(sdkRoot,'fixture.mts'))+' typed.mts && node '+q(path.join(sdkRoot,'tools/node_modules/typescript/bin/tsc'))+' --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --typeRoots '+q(path.join(sdkRoot,'tools/node_modules/@types'))+' typed.mts && test -f typed.mjs');
   await shot('installed-projects');
   for(const [label,exe,file,marker] of [['Python',path.join(project,'.venv/bin/python'),'fixture.py','PYTHON'],['Node','node','fixture.mjs','NODE'],['TypeScript','node','fixture.mjs.ts-not-used','TYPESCRIPT']]){""")
 # tsc fixture.mts emits fixture.mjs, conflicting with JS example. Rename TS input and output.
-src=src.replace("fixture.mts')+' . && node", "fixture.mts')+' . && mv fixture.mts typed.mts && node").replace("+' fixture.mts && echo", "+' typed.mts && echo").replace("'fixture.mjs.ts-not-used'","'typed.mjs'")
+src=src.replace("'fixture.mjs.ts-not-used'","'typed.mjs'")
 src=replace_once(src,"script=path.join(__dirname,'reference-clients',file)","script=path.join(project,file)")
 src=replace_once(src,"assert.equal(await count(),label==='Python'?2:4);","assert.equal(await count(),label==='Python'?2:label==='Node'?4:6);assert(text.includes(marker+'_EVENT_CANCEL_PASS'));")
 src=replace_once(src," await stage('complete-method-registry',async()=>{",
