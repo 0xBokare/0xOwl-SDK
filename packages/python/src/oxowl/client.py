@@ -22,7 +22,7 @@ from .errors import OwlError, error
 
 CONTROL = frozenset(("protocol.info", "session.info", "session.capabilities", "session.disconnect",
                      "request.cancel", "events.subscribe", "events.unsubscribe"))
-PRE_DISPATCH = frozenset(('INVALID_REQUEST','UNSUPPORTED_METHOD','AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED','CAPABILITY_DENIED','PRIVATE_TAB_DENIED','OPERATION_BUSY','USER_DENIED','RATE_LIMITED'))
+PRE_DISPATCH = frozenset(('INVALID_REQUEST','UNSUPPORTED_METHOD','AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED','CAPABILITY_DENIED','PRIVATE_TAB_DENIED','OPERATION_BUSY','RATE_LIMITED'))
 EVENT_LIMIT = 100
 MAX_PENDING = 4
 
@@ -289,7 +289,10 @@ class Client:
                                   "label": label, "capabilities": caps}, 65).result()
             del pair
             target = result["target"]
-            origin = urlsplit(target["origin"])
+            try:
+                origin = urlsplit(target["origin"])
+            except ValueError:
+                raise error('INVALID_RESPONSE') from None
             if (origin.scheme not in ("http", "https") or not origin.hostname or origin.username is not None
                     or origin.password is not None or origin.path or origin.query or origin.fragment):
                 raise error("INVALID_RESPONSE")

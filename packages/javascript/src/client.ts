@@ -8,7 +8,7 @@ import {error} from "./errors.js";
 import type {Capability,ConnectResult,Method,Params,ProtocolEvent,Result} from "./generated.js";
 
 const CONTROL = new Set(["protocol.info","session.info","session.capabilities","session.disconnect","request.cancel","events.subscribe","events.unsubscribe"]);
-const PRE_DISPATCH=new Set(['INVALID_REQUEST','UNSUPPORTED_METHOD','AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED','CAPABILITY_DENIED','PRIVATE_TAB_DENIED','OPERATION_BUSY','USER_DENIED','RATE_LIMITED']);
+const PRE_DISPATCH=new Set(['INVALID_REQUEST','UNSUPPORTED_METHOD','AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED','CAPABILITY_DENIED','PRIVATE_TAB_DENIED','OPERATION_BUSY','RATE_LIMITED']);
 const EVENT_LIMIT = 100;
 export interface ConnectOptions {
   socketPath: string;
@@ -72,7 +72,7 @@ export class Client {
       const handshake=client.exchange("session.connect",{instance:options.instance,pair,label:options.label??"Node SDK",capabilities:caps},65000);
       pair="";
       const result=await handshake.result as ConnectResult;
-      const origin=new URL(result.target.origin);if(!['http:','https:'].includes(origin.protocol)||origin.origin!==result.target.origin||origin.username||origin.password)throw error('INVALID_RESPONSE');
+      let origin:URL;try{origin=new URL(result.target.origin);}catch{throw error('INVALID_RESPONSE');}if(!['http:','https:'].includes(origin.protocol)||origin.origin!==result.target.origin||origin.username||origin.password)throw error('INVALID_RESPONSE');
       if(client.closed||result.instance!==options.instance||result.session!==result.id||result.expires<=Date.now()||
          result.capabilities.length!==caps.length||!caps.every(c=>result.capabilities.includes(c))||result.expires>Date.now()+LIMITS.sessionMs+1000||result.label!==(options.label??'Node SDK')||result.operation!==null||result.quota.requestsRemaining>LIMITS.requests||result.quota.mutationsRemaining>LIMITS.mutations)throw error("INVALID_RESPONSE");
       client.#token=result.token;client.#session=result.session;client.#expires=result.expires;client.#target=result.target;client.#caps=caps;
