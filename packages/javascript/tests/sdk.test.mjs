@@ -245,7 +245,9 @@ test("duplicate response and event overflow close the peer", async () => {
   await peer("overflow", async (path) => {
     const b = await connect(path);
     try {
-      await assert.rejects(b.authorizedTab().title(), { code: "EVENT_OVERFLOW" });
+      await assert.rejects(b.authorizedTab().title(), {
+        code: "EVENT_OVERFLOW",
+      });
       assert(b.closed);
     } finally {
       await b.disconnect();
