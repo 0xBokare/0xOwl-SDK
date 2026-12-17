@@ -1,0 +1,109 @@
+name: SDK qualification
+on:
+  push:
+    branches: [phase-14/sdk-foundation, main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Verify contract, package copies and generated declarations
+        run: |
+          node scripts/copy-contract.mjs
+          git diff --exit-code -- packages/python/src/oxowl/protocol
+          node scripts/generate-types.mjs --check
+          node scripts/contract-cases.mjs > tests/fixtures/generated-cases.json
+      - name: Python package build and tests
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install build==1.2.2.post1
+          .venv/bin/python -m build packages/python --outdir "$PWD/artifacts/python"
+          .venv/bin/pip install artifacts/python/*.whl
+          .venv/bin/python -m unittest discover -s packages/python/tests -v
+          .venv/bin/python -m compileall -q packages/python/src
+          .venv/bin/pip check
+      - name: JavaScript type checking, build and tests
+        run: |
+          npm ci --prefix packages/javascript
+          npm run typecheck --prefix packages/javascript
+          npm run build --prefix packages/javascript
+          npm test --prefix packages/javascript
+          mkdir -p artifacts/javascript
+          npm pack ./packages/javascript --pack-destination artifacts/javascript
+          npm audit --prefix packages/javascript --audit-level=high
+      - name: Package inventory and hashes
+        run: |
+          cp protocol/generated/*.json artifacts/
+          cp protocol/pin.json artifacts/
+          python3 -m zipfile -l artifacts/python/*.whl > artifacts/wheel-inventory.txt
+          tar -tzf artifacts/python/*.tar.gz > artifacts/sdist-inventory.txt
+          tar -tzf artifacts/javascript/*.tgz > artifacts/npm-inventory.txt
+          .venv/bin/pip freeze > artifacts/python-dependencies.txt
+          npm ls --prefix packages/javascript --all --json > artifacts/npm-dependencies.json
+          (cd artifacts; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sdk-internal-packages
+          path: artifacts/
+          if-no-files-found: error
+  retrieved:
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sdk-internal-packages
+          path: retrieved
+      - run: |
+          (cd retrieved; sha256sum -c SHA256SUMS)
+          python3 -m venv /tmp/owl-wheel
+          /tmp/owl-wheel/bin/pip install retrieved/python/*.whl
+          /tmp/owl-wheel/bin/python -c 'from oxowl import Browser; import oxowl; assert oxowl.__version__=="0.0.1"; print("SDK_WHEEL_IMPORT_PASS")'
+          python3 -m venv /tmp/owl-sdist
+          /tmp/owl-sdist/bin/pip install retrieved/python/*.tar.gz
+          /tmp/owl-sdist/bin/python -c 'import oxowl; print("SDK_SDIST_IMPORT_PASS")'
+          mkdir /tmp/owl-node
+          cd /tmp/owl-node
+          npm init -y
+          npm install "$GITHUB_WORKSPACE"/retrieved/javascript/*.tgz
+          node --input-type=module -e 'import {Browser,version} from "@0xowl/sdk"; if(version!=="0.0.1")throw Error(); console.log("SDK_NPM_IMPORT_PASS")'
+          echo SDK_RETRIEVED_ARTIFACTS_VERIFIED
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: 0xBokare/zero-brouser
+          ref: dd4a8a1c431821de1b49c19e30ed1727b02a4168
+          path: .browser
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --prefix .browser
+      - run: |
+          bash scripts/sync-contract.sh .browser
+          git diff --exit-code -- protocol/generated
+          node scripts/generate-types.mjs --check
+          echo SDK_PINNED_CONTRACT_PASS
