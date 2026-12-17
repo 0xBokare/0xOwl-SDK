@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oxowl"
+version = "0.0.1"
+description = "Experimental 0xOwl local browser automation SDK"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "0xBokare"}]
+dependencies = ["jsonschema==4.25.1"]
+classifiers = ["Development Status :: 3 - Alpha", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3"]
+
+[project.urls]
+Repository = "https://github.com/0xBokare/0xOwl-SDK"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+oxowl = ["py.typed", "protocol/*.json"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
