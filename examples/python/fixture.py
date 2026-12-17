@@ -7,7 +7,7 @@ import time
 import resource
 from pathlib import Path
 from urllib.parse import urlsplit
-from oxowl import Browser, OperationCancelledError, OwlError
+from bowl_sdk import Browser, OperationCancelledError, BowlError
 
 
 def pipe_code():
@@ -31,7 +31,7 @@ def main():
         origin = page.origin()
         if (
             urlsplit(origin).hostname != "127.0.0.1"
-            or page.title() != "0xOwl protocol fixture"
+            or page.title() != "Bowl protocol fixture"
         ):
             raise RuntimeError("Controlled fixture required")
         print("PYTHON_TITLE", page.title(), flush=True)
@@ -111,6 +111,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except OwlError as exc:
+    except BowlError as exc:
         print("PYTHON_CLIENT_ERROR", exc.code, file=sys.stderr)
         sys.exit(1)

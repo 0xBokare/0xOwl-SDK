@@ -2,7 +2,7 @@
 
 | Component | Pin |
 |---|---|
-| Browser | 0xOwl 0.0.1 |
+| Browser | Bowl 0.0.1 |
 | Browser revision | dd4a8a1c431821de1b49c19e30ed1727b02a4168 |
 | Protocol | 1 experimental |
 | Schema SHA-256 | edd26a5d6e588577fc94b155cc1d271633fc2cd6d9fbbf7c867987e4ae5c0eb7 |
@@ -18,4 +18,4 @@ JSON Schema does not express live authorization, request-ID uniqueness, one-use 
 
 Browser candidate reference: https://github.com/0xBokare/zero-brouser/actions/runs/50079451011/artifacts/17129062967. CI has a reproducible pinned source-build fallback; its newly built artifact may have a different byte hash. The SDK must not substitute browser main or unverified latest releases.
 
-Package names oxowl and @0xowl/sdk are proposed, not reserved. Public registry lookup is not proof of ownership or legal clearance. npm scope must belong to the publishing account or organization. No publication authorized.
+Package names bowl_sdk and @bowl/sdk are proposed, not reserved. Public registry lookup is not proof of ownership or legal clearance. npm scope must belong to the publishing account or organization. No publication authorized.

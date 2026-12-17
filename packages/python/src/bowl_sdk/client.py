@@ -19,7 +19,7 @@ from typing import Any, Callable, Sequence
 from urllib.parse import urlsplit
 
 from .contracts import CAPABILITIES, LIMITS, METHODS, PARAMS, PIN, RESULTS, valid
-from .errors import OwlError, error
+from .errors import BowlError, error
 
 CONTROL = frozenset(
     (
@@ -128,7 +128,7 @@ class Client:
             if endpoint_identity(path) != identity:
                 raise error("ENDPOINT_INVALID")
             self._socket.settimeout(0.2)
-        except (OSError, OwlError):
+        except (OSError, BowlError):
             self._socket.close()
             raise error("CONNECTION_CLOSED") from None
         self.instance = instance
@@ -145,7 +145,7 @@ class Client:
         self._closed = False
         self._reason = "CONNECTION_CLOSED"
         self._requests = 0
-        self._reader = threading.Thread(target=self._read, name="oxowl-receiver", daemon=True)
+        self._reader = threading.Thread(target=self._read, name="bowl_sdk-receiver", daemon=True)
         self._reader.start()
 
     @property
@@ -416,7 +416,7 @@ class Client:
         if not self.closed and self._session:
             try:
                 self._start("session.disconnect", {}, 2).result()
-            except OwlError:
+            except BowlError:
                 pass
         self._terminate("CONNECTION_CLOSED")
         if threading.current_thread() is not self._reader:

@@ -1,9 +1,9 @@
 name: SDK qualification
 on:
   push:
-    branches: [phase-14/sdk-foundation, main]
+    branches: [phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding, main]
   pull_request:
-    branches: [main]
+    branches: [main, phase-14/sdk-foundation]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
       - name: Verify contract, package copies and generated declarations
         run: |
           node scripts/copy-contract.mjs
-          git diff --exit-code -- packages/python/src/oxowl/protocol
+          git diff --exit-code -- packages/python/src/bowl_sdk/protocol
           node scripts/generate-types.mjs --check
           node scripts/contract-cases.mjs > tests/fixtures/generated-cases.json
       - name: Python package build and tests
@@ -77,16 +77,16 @@ jobs:
           python3 scripts/verify-package-inventory.py retrieved
           python3 -m venv /tmp/owl-wheel
           /tmp/owl-wheel/bin/pip install retrieved/python/*.whl
-          /tmp/owl-wheel/bin/python -c 'from oxowl import Browser; import oxowl; assert oxowl.__version__=="0.0.1"; print("SDK_WHEEL_IMPORT_PASS")'
+          /tmp/owl-wheel/bin/python -c 'from bowl_sdk import Browser; import bowl_sdk; assert bowl_sdk.__version__=="0.0.1"; print("SDK_WHEEL_IMPORT_PASS")'
           python3 -m venv /tmp/owl-sdist
           /tmp/owl-sdist/bin/pip install retrieved/python/*.tar.gz
-          /tmp/owl-sdist/bin/python -c 'import oxowl; print("SDK_SDIST_IMPORT_PASS")'
+          /tmp/owl-sdist/bin/python -c 'import bowl_sdk; print("SDK_SDIST_IMPORT_PASS")'
           mkdir /tmp/owl-node
           cd /tmp/owl-node
           npm init -y
           npm install --ignore-scripts "$GITHUB_WORKSPACE"/retrieved/javascript/*.tgz
           npm audit --omit=dev --audit-level=low
-          node --input-type=module -e 'import {Browser,version} from "@0xowl/sdk"; if(version!=="0.0.1")throw Error(); console.log("SDK_NPM_IMPORT_PASS")'
+          node --input-type=module -e 'import {Browser,version} from "@bowl/sdk"; if(version!=="0.0.1")throw Error(); console.log("SDK_NPM_IMPORT_PASS")'
           echo SDK_RETRIEVED_ARTIFACTS_VERIFIED
   contract:
     runs-on: ubuntu-24.04

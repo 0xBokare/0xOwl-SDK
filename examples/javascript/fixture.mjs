@@ -1,4 +1,4 @@
-import { Browser, OperationCancelledError, OwlError } from "@0xowl/sdk";
+import { Browser, OperationCancelledError, BowlError } from "@bowl/sdk";
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 async function pipeCode() {
@@ -29,7 +29,7 @@ try {
   const page = browser.authorizedTab();
   if (
     new URL(await page.origin()).hostname !== "127.0.0.1" ||
-    (await page.title()) !== "0xOwl protocol fixture"
+    (await page.title()) !== "Bowl protocol fixture"
   )
     throw Error("Controlled fixture required");
   console.log(prefix + "_TITLE", await page.title());
@@ -112,7 +112,7 @@ try {
 } catch (e) {
   console.error(
     prefix + "_CLIENT_ERROR",
-    e instanceof OwlError ? e.code : "FAILED",
+    e instanceof BowlError ? e.code : "FAILED",
   );
   process.exitCode = 1;
 } finally {

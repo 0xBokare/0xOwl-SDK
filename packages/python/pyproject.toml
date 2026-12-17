@@ -3,9 +3,9 @@ requires = ["setuptools==80.9.0", "wheel==0.45.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "oxowl"
+name = "bowl-sdk"
 version = "0.0.1"
-description = "Experimental 0xOwl local browser automation SDK"
+description = "Experimental Bowl local browser automation SDK"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -21,7 +21,7 @@ Repository = "https://github.com/0xBokare/0xOwl-SDK"
 where = ["src"]
 
 [tool.setuptools.package-data]
-oxowl = ["py.typed", "protocol/*.json"]
+bowl_sdk = ["py.typed", "protocol/*.json"]
 
 [tool.ruff]
 target-version = "py310"

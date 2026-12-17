@@ -1,9 +1,9 @@
 name: SDK quality and dependency audit
 on:
   push:
-    branches: [phase-14/sdk-foundation]
+    branches: [phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
   pull_request:
-    branches: [main]
+    branches: [main, phase-14/sdk-foundation]
 permissions:
   contents: read
 jobs:
@@ -28,19 +28,19 @@ jobs:
       - name: Python static typing and lint
         run: |
           .quality/bin/ruff check --select E9,F63,F7,F82 packages/python/src packages/python/tests
-          .quality/bin/mypy --ignore-missing-imports --check-untyped-defs packages/python/src/oxowl
+          .quality/bin/mypy --ignore-missing-imports --check-untyped-defs packages/python/src/bowl_sdk
       - name: Python runtime dependency audit
         if: always()
         run: |
           python3 -m venv .audit-target
           .audit-target/bin/pip install ./packages/python
-          .audit-target/bin/pip freeze | grep -v '^oxowl' > runtime-dependencies.txt
+          .audit-target/bin/pip freeze | grep -vi '^bowl[-_]sdk' > runtime-dependencies.txt
           cat runtime-dependencies.txt
           .quality/bin/pip-audit -r runtime-dependencies.txt
       - name: Read-only proposed package registry lookup
         if: always()
         run: |
-          for item in 'pypi https://pypi.org/pypi/oxowl/json' 'npm https://registry.npmjs.org/@0xowl%2fsdk'; do
+          for item in 'pypi https://pypi.org/pypi/bowl-sdk/json' 'npm https://registry.npmjs.org/@bowl%2fsdk'; do
             name=$(echo "$item" | cut -d' ' -f1); url=$(echo "$item" | cut -d' ' -f2)
             code=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "$url") || code=unavailable
             echo "SDK_NAME_LOOKUP $name $code"

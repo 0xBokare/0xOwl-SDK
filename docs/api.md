@@ -53,7 +53,7 @@ Obtain a Page with authorized_tab() / authorizedTab(); it represents the current
 
 Use the generated contract for exact shapes. click, doubleClick, hover and press acknowledge dispatch only; fill/clear verify field-value, check/uncheck verify checkbox-state or return Already in desired state, select verifies selection, focus/highlight return fixed strings. Navigate/reload acknowledge dispatch and end authorization; pair again explicitly. Never auto-retry.
 
-All remote errors retain their code, safe generated message, request ID and conservative prior-effects-may-remain flag. OwlError is the root of the namespaced exception classes. Transport, protocol, authentication, permissions, session expiry/revocation, stale/absent elements, busy/cancel/timeout/rate and invalid response categories are exported. Server messages are untrusted and not repeated. The prior-effects flag cannot establish that an action happened, only that it may have. Browser-side errors are authoritative; the SDK does not invent a second permission system.
+All remote errors retain their code, safe generated message, request ID and conservative prior-effects-may-remain flag. BowlError is the root of the namespaced exception classes. Transport, protocol, authentication, permissions, session expiry/revocation, stale/absent elements, busy/cancel/timeout/rate and invalid response categories are exported. Server messages are untrusted and not repeated. The prior-effects flag cannot establish that an action happened, only that it may have. Browser-side errors are authoritative; the SDK does not invent a second permission system.
 
 ## Events and cancellation
 

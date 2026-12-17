@@ -7,7 +7,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
-base = files("oxowl").joinpath("protocol")
+base = files("bowl_sdk").joinpath("protocol")
 raw = base.joinpath("protocol-v1-schema.json").read_bytes()
 MANIFEST = json.loads(base.joinpath("protocol-v1-manifest.json").read_text())
 PIN = json.loads(base.joinpath("pin.json").read_text())
