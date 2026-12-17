@@ -11,3 +11,11 @@ build/
 .ruff_cache/
 .browser/
 artifacts/
+
+.quality/
+.audit-target/
+runtime-dependencies.txt
+retrieved/
+browser-evidence/
+sdk-output/
+tests/fixtures/generated-cases.json
