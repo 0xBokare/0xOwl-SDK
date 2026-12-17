@@ -11,7 +11,7 @@ for name in files:
     if not name or not name.endswith((".md", ".py", ".ts", ".mjs", ".mts", ".json", ".yml", ".sh", ".toml", ".svg")):
         continue
     for index, line in enumerate(Path(name).read_text().splitlines(), 1):
-        for m in re.finditer(r"0xowl(?:-sdk)?|@0xowl/sdk|\boxowl\b|Owl(?:Connection)?Error|zero-brouser", line, re.I):
+        for m in re.finditer(r"0xowl(?:-sdk)?|@0xowl/sdk|\boxowl\b|\bOwl(?:Connection)?Error\b|zero-brouser", line, re.I):
             if name == "scripts/branding-audit.py":
                 category = "audit-pattern"
             elif "github.com/0xBokare/" in line or "repository: 0xBokare/" in line or '"browserRepository"' in line:
