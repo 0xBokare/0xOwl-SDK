@@ -40,7 +40,7 @@ jobs:
           npm test --prefix packages/javascript
           mkdir -p artifacts/javascript
           npm pack ./packages/javascript --pack-destination artifacts/javascript
-          npm audit --prefix packages/javascript --audit-level=high
+          npm audit --prefix packages/javascript --audit-level=low
       - name: Package inventory and hashes
         run: |
           cp protocol/generated/*.json artifacts/
@@ -50,7 +50,7 @@ jobs:
           tar -tzf artifacts/javascript/*.tgz > artifacts/npm-inventory.txt
           .venv/bin/pip freeze > artifacts/python-dependencies.txt
           npm ls --prefix packages/javascript --all --json > artifacts/npm-dependencies.json
-          (cd artifacts; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd artifacts; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS; cat SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: sdk-internal-packages
@@ -82,7 +82,8 @@ jobs:
           mkdir /tmp/owl-node
           cd /tmp/owl-node
           npm init -y
-          npm install "$GITHUB_WORKSPACE"/retrieved/javascript/*.tgz
+          npm install --ignore-scripts "$GITHUB_WORKSPACE"/retrieved/javascript/*.tgz
+          npm audit --omit=dev --audit-level=low
           node --input-type=module -e 'import {Browser,version} from "@0xowl/sdk"; if(version!=="0.0.1")throw Error(); console.log("SDK_NPM_IMPORT_PASS")'
           echo SDK_RETRIEVED_ARTIFACTS_VERIFIED
   contract:
@@ -107,3 +108,85 @@ jobs:
           git diff --exit-code -- protocol/generated
           node scripts/generate-types.mjs --check
           echo SDK_PINNED_CONTRACT_PASS
+  browser-integration:
+    needs: [retrieved, contract]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: 0xBokare/zero-brouser
+          ref: dd4a8a1c431821de1b49c19e30ed1727b02a4168
+          path: .browser
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sdk-internal-packages
+          path: retrieved
+      - run: |
+          (cd retrieved; sha256sum -c SHA256SUMS)
+          bash scripts/prepare-integration.sh retrieved /tmp/owl-sdk-project
+          python3 scripts/prepare-browser-harness.py .browser
+          node --check .browser/tests/phase14-sdk.cjs
+          python3 -m py_compile .browser/tests/phase14-sdk-packaged.py
+      - name: Pinned browser source build
+        working-directory: .browser
+        run: |
+          test "$(git rev-parse HEAD)" = dd4a8a1c431821de1b49c19e30ed1727b02a4168
+          node scripts/verify-lock.cjs
+          npm ci
+          node node_modules/electron/install.js
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          npm run build
+          sudo apt-get update -qq
+          sudo apt-get install -y openbox wmctrl xdotool scrot squashfs-tools binutils python3-pyatspi at-spi2-core dbus-x11 xclip
+          bash ../scripts/sync-contract.sh "$PWD"
+          git -C .. diff --exit-code -- protocol/generated
+      - name: Actual Electron and native terminal installed SDK qualification
+        working-directory: .browser
+        run: |
+          cpus=$(python3 -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:2])))')
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -e -c 'openbox >/tmp/owl-phase14-wm.log 2>&1 & for i in $(seq 1 50); do wmctrl -m >/dev/null 2>&1 && break; sleep .1; done; wmctrl -m; taskset -c "$1" timeout --signal=TERM --kill-after=10s 360s ./node_modules/.bin/electron tests/phase14-sdk.cjs' _ "$cpus"
+      - name: Build and verify pinned browser package
+        working-directory: .browser
+        run: |
+          npm run package:linux
+          image=$(find dist -maxdepth 1 -name '*.AppImage' -print -quit)
+          test -n "$image"
+          chmod +x "$image"
+          mkdir -p test-diagnostics
+          sha256sum "$image" | tee test-diagnostics/phase14-browser-sha256.txt
+          sha256sum -c test-diagnostics/phase14-browser-sha256.txt
+          "$image" --appimage-extract >/dev/null
+          for root in dist/linux-unpacked squashfs-root; do
+            sudo chown root:root "$root/chrome-sandbox"
+            sudo chmod 4755 "$root/chrome-sandbox"
+          done
+          for target in dist/linux-unpacked/zero-brouser squashfs-root/AppRun; do
+            label=phase14-$(dirname "$target" | tr / -)
+            dbus-run-session -- xvfb-run -a -s '-screen 0 1600x1000x24' bash -e -c 'openbox >/tmp/owl14-package-wm.log 2>&1 & for i in $(seq 1 50); do wmctrl -m >/dev/null 2>&1 && break; sleep .1; done; wmctrl -m; NO_AT_BRIDGE=0 ACCESSIBILITY_ENABLED=1 timeout --signal=TERM --kill-after=10s 240s /usr/bin/python3 tests/phase14-sdk-packaged.py "$1" "$2"' _ "$PWD/$target" "$label"
+          done
+      - name: Preserve only controlled output files
+        if: always()
+        run: |
+          mkdir -p sdk-output
+          for dir in /tmp/owl-sdk-project/native /tmp/owl-sdk-project/external; do
+            for file in "$dir"/*-output.json "$dir"/*-output.csv; do
+              if test -f "$file"; then cp "$file" "sdk-output/$(basename "$dir")-$(basename "$file")"; fi
+            done
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: sdk-browser-integration-evidence
+          path: |
+            .browser/test-diagnostics/
+            sdk-output/
+          if-no-files-found: warn
