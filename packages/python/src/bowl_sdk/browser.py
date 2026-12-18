@@ -7,6 +7,7 @@ from .client import Client, Operation, hidden_pair
 from .errors import error
 from .types import (
     DOMPage,
+    DOMNode,
     ActionResult,
     Capability,
     Direction,
@@ -138,6 +139,26 @@ class Page:
         if query is not None:
             params["query"] = query
         return self._req("dom.read", params)
+
+    def dom_one(self, query: str) -> DOMNode:
+        result = self.dom_find(query)
+        if result["more"] or len(result["rows"]) > 1:
+            raise error("AMBIGUOUS_ELEMENT")
+        if not result["rows"]:
+            raise error("ELEMENT_NOT_FOUND")
+        return result["rows"][0]
+
+    def dom_count(self, query: str) -> int | None:
+        """Return None if the bounded snapshot cannot establish an exact count."""
+        result = self.dom_find(query)
+        return None if result["more"] else len(result["rows"])
+
+    def dom_attributes(self, ref: str) -> dict[str, str]:
+        rows = self.dom("inspect", ref=ref)["rows"]
+        if not rows:
+            raise error("ELEMENT_NOT_FOUND")
+        row = rows[0]
+        return {a["key"]: a["value"] for a in row["attributes"]}
 
     def dom_find(self, query: str, *, offset: int = 0) -> DOMPage:
         return self.dom("find", query=query, offset=offset)

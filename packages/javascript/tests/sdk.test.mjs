@@ -292,3 +292,21 @@ test("ordered load and terminal event settle an outstanding call", async () =>
       await b.disconnect();
     }
   }));
+test("metadata probe tolerates a peer without DOM extensions", async () => {
+  await peer("legacy", async (socketPath) => {
+    const browser = await Browser.connect({
+      socketPath,
+      instance: "fixture-instance",
+      capabilities: ["metadata"],
+      credentialProvider: () => "0".repeat(64),
+    });
+    try {
+      await assert.rejects(browser.authorizedTab().domSupport(), {
+        code: "UNSUPPORTED_METHOD",
+      });
+      assert.equal(await browser.version(), "0.0.1");
+    } finally {
+      await browser.disconnect();
+    }
+  });
+});

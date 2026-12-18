@@ -409,6 +409,15 @@ module.exports = async (ctx) => {
     });
   }
   async function inspectDocument() {
+    for(let index=0;index<2;index++){
+      await layout({action:"tool",tool:"browser"});
+      await until(()=>ui('!!document.querySelector("#explore-dom")'),"open Inspector");
+      await ui('document.querySelector("#explore-dom").click()');
+      await until(()=>ui('document.querySelector(\'[aria-label="Explore document"]\')?.textContent.includes("html")'),"lazy document root");
+      await settings();
+      await until(()=>ui('!document.querySelector("#explore-dom")'),"Inspector closed");
+      add("inspectorCycles");
+    }
     data.inspections ??= [];
     const timing = { bytes: 0, queries: [], selections: [], highlights: [] };
     const timed = async (line,group) => {
@@ -418,7 +427,7 @@ module.exports = async (ctx) => {
       timing.bytes += Buffer.byteLength(JSON.stringify(result));
       return result;
     };
-    for(let n=0;n<10;n++){
+    for(let n=0;n<20;n++){
       const found=await timed('dom find body','queries');
       assert.equal(found.rows.length,1);
       add('domQueries');

@@ -109,6 +109,27 @@ export class Page {
   domFind(query: string, offset = 0, options?: RequestOptions) {
     return this.dom({ op: "find", query, offset }, options);
   }
+  async domOne(query: string, options?: RequestOptions): Promise<DOMNode> {
+    const { rows, more } = await this.domFind(query, 0, options);
+    if (more || rows.length > 1) throw error("AMBIGUOUS_ELEMENT");
+    if (!rows[0]) throw error("ELEMENT_NOT_FOUND");
+    return rows[0];
+  }
+  async domCount(
+    query: string,
+    options?: RequestOptions,
+  ): Promise<number | null> {
+    const { rows, more } = await this.domFind(query, 0, options);
+    return more ? null : rows.length;
+  }
+  async domAttributes(
+    ref: string,
+    options?: RequestOptions,
+  ): Promise<Record<string, string>> {
+    const { rows } = await this.dom({ op: "inspect", ref }, options);
+    if (!rows[0]) throw error("ELEMENT_NOT_FOUND");
+    return Object.fromEntries(rows[0].attributes.map((a) => [a.key, a.value]));
+  }
   domStyle(ref: string, options?: RequestOptions) {
     return this.request("dom.style", { ref }, options);
   }

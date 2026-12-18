@@ -73,3 +73,11 @@ node program.mjs "$socket" "$instance" "$workflow"
 Check the native plan and each field or submit request. Expect two rows and python-program.json or node-program.json. Run once with a breakpoint before the loop, observe the paused status and resume or stop from Operations. On denial or timeout inspect the table and reload before retrying. New documents require fresh pairing. A program reserves the entire session mutation quota. Never grant a session on an unrelated page.
 
 Expand Additional locator exercises. Test duplicate buttons with an explicit parent, click Load sample and wait for Delayed record. Click the new button to remove it. The shadow sample is in an open root. Submit an empty value to check validation. Fresh document ends the current session.
+
+## Phase 16 physical checklist
+
+On Kali x64 verify SHA256SUMS before opening the private build. Use only synthetic records. Start the loopback demonstration and select its normal tab. Open Elements → Explore. Pick the Run fixture button. Confirm that picking does not submit. Check HTML for absence of executable handlers and field values. Inspect style, box, accessibility and selector. Preview the locator and verify uniqueness. Copy the workflow step into a disposable v2 draft, save and re-review it. Use control to prefill a command and cancel its approval.
+
+Use Find with button, visible:role=button, #sample-card and //table. Try the open shadow example and the opaque frame boundary. Choose watch on the card section and press Update card. Check the summary and stop watching. Reload and ensure stale references fail. Try dark and light themes, keyboard navigation, compact docking and detached placement.
+
+Use the installed Python and Node examples above from System Terminal. Review metadata, dom, styles, accessibility and highlight only when needed. Revoke access, confirm later operations fail and pair anew for the next example. Check the synthetic exports and compare them with the visible table. Record display scale, memory, CPU and any failures. Phase 14.4 physical startup is the only prior physical result.

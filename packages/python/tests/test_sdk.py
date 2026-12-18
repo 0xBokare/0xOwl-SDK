@@ -47,6 +47,18 @@ def connect(path):
 
 
 class SDKTests(unittest.TestCase):
+    def test_legacy_dom_probe(self):
+        with (
+            peer("legacy") as path,
+            Browser.connect(
+                path, "fixture-instance", capabilities=["metadata"], credential_provider=lambda: "0" * 64
+            ) as browser,
+        ):
+            with self.assertRaises(BowlError) as exc:
+                browser.authorized_tab().dom_support()
+            self.assertEqual(exc.exception.code, "UNSUPPORTED_METHOD")
+            self.assertEqual(browser.version(), "0.0.1")
+
     def test_contract_cases(self):
         cases = json.loads(CASE_FILE.read_text())
         self.assertEqual(set(cases["cases"]), set(METHODS))

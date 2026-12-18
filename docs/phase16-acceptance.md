@@ -39,3 +39,7 @@ Each page returns at most 20 rows. Advance offset by 20 only for a full page wit
 ## Checks
 
 Generated contract cases passed locally in Node. Hosted native, extended memory, packaged and installed checks are tracked against the current draft PR head. Physical interaction and independent security review remain pending.
+
+For one unambiguous node use dom_one or domOne. Multiple matches or incomplete discovery raise AMBIGUOUS_ELEMENT. Empty results raise ELEMENT_NOT_FOUND. With dom_count or domCount, None or null signals an incomplete snapshot. dom_attributes and domAttributes refresh a scoped reference and return a string map. Node rows include text, x, y, width and height. For Python cancellation start an operation with browser.start("dom.read", {"op":"find","query":"button"}) and call cancel on that operation. JavaScript callers can supply an AbortSignal in request options. Cancellation cannot undo completed operations.
+
+The first hosted installed candidate (run 50363660643) processed one and two with both program.py and program.mjs. Each recorded eight completed steps and eleven operations in a real Electron session. This is historical evidence. Check the final pinned run before acceptance.
