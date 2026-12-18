@@ -25,6 +25,14 @@ function monitor(app, guest, win, clients) {
           .map((n) => win.webContents.listenerCount(n)),
       ),
     };
+    for (const [key, wc] of [
+      ["guestKiB", guest],
+      ["shellKiB", win.webContents],
+    ]) {
+      const pid = wc.getOSProcessId();
+      if (pid && fs.existsSync("/proc/" + pid + "/status"))
+        result[key] = Number(/VmRSS:\s+(\d+)/.exec(proc(pid, "status"))[1]);
+    }
     for (const [name, ids] of Object.entries({
       main: [process.pid],
       renderers: all.filter((p) => p.type === "Tab").map((p) => p.pid),
@@ -216,6 +224,17 @@ module.exports = async ({
     assert(stats.final.renderersKiB > 0 && stats.final.sdkKiB > 0);
     // Compare settled listener/descriptor counts to a warm session, not cold startup.
     const warm = stats.samples[0];
+    // Pilot run 50218553600. Allow for V8 caches, shared pages and runner scheduling.
+    assert(stats.p95 < 100, "Discovery p95 exceeds 100 ms");
+    for (const [key, mib] of [
+      ["mainKiB", 32],
+      ["sdkKiB", 32],
+      ["renderersKiB", 128],
+    ])
+      assert(
+        stats.final[key] - warm[key] < mib * 1024,
+        key + " exceeds warm RSS allowance",
+      );
     for (const key of [
       "guestListeners",
       "shellListeners",

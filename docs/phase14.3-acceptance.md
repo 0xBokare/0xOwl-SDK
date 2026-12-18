@@ -1,31 +1,31 @@
-# Phase 14.3 · SDK qualification recovery
+# Phase 14.3 · Installed client qualification
 
-Evidence recovered 2026-12-18. This is a partial acceptance report, not release authorization.
+The previous [branding qualification](phase14.2-acceptance.md) remains historical. Browser 211cbbc and SDK 7e11afa were the clean starting points. The [new pin](protocol-compatibility.md) includes lifecycle guards and keyboard pairing. Regenerate the protocol against that clean revision and run `python3 scripts/brand-assets.py /path/to/browser`. The v1 experimental schema digest and approved artwork are unchanged. See [browser review](https://github.com/0xBokare/zero-brouser/pull/20) and [SDK check results](https://github.com/0xBokare/0xOwl-SDK/pull/3) for the final head and artifacts.
 
-Browser pin: `068e4d58b1ab455e0eaaeaf6d15becd39c292445`. Tested SDK revision: `93c88c268d05f9f5be146841123339ce0b73dc01`. Recorded schema SHA-256: `edd26a5d6e588577fc94b155cc1d271633fc2cd6d9fbbf7c867987e4ae5c0eb7` (not independently recomputed in this recovery).
+| Priority | Finding and verification |
+|---|---|
+| Critical | None confirmed by this internal audit. Independent review remains open. |
+| High | Python could leave a socket open on invalid grants. Validate within the cleanup path and normalize allocation errors. Exercise partial replies, termination and duplicate sequences in both clients. |
+| High | Prior short samples did not establish sustained behavior. Run the installed client matrix below. |
+| Medium | Load events were conditional. Keep scope invalidation, test both positive peer events and real native navigation, including closing a tab with a held response. |
+| Low | Add local link extraction and a bounded records option to the existing samples. |
+| Manual verification | Physical device, keyboard and screen reader review, release notices, name ownership and independent review. |
+| Future phase | Further automation and platform expansion are excluded. |
 
 ## Endurance evidence
 
-[Push workflow](https://github.com/0xBokare/0xOwl-SDK/actions/runs/50218553600): all four shards succeeded. ENDURANCE_COMPLETE job log records show 25 cycles per shard, 75 connections and disconnects, 75 navigations, 125 forms, 25 cancellations, 250 discoveries and zero failed cycles each. Aggregate: 300 connections/disconnects, 300 navigations, 500 forms, 100 cancellations, 1,000 timed discoveries, 150 Python and 150 Node sessions. Numerical targets met. This is bounded qualification, not indefinite stability.
+The [workflow](../.github/workflows/endurance.yml) uses temporary profiles, loopback only, real GTK reviews and installed clients. Test pairing travels over a private pipe in the disposable runner. Normal use requires an explicit hidden prompt. The PR runs two cycles. Push runs four independent 25-cycle workers. Each cycle has one five-record session and two more navigation sessions. Navigation ends authority, so each worker re-pairs 75 times. The two interpreter processes persist. Each cycle counts ten explicit scans separately from element lookups, five verified fill and submit pairs, one cancelled wait followed by a successful read and three completed document changes. Never sum different workflow attempts.
 
-| Shard | Job | Main RSS baseline/peak/final KiB | Renderer RSS KiB | SDK RSS KiB | Scan p50/p95 ms |
-|---|---|---|---|---|---|
-| 0 | 154880208009 | 196528/226900/222952 | 239312/366988/363912 | 31336/105412/93316 | 14.39/18.36 |
-| 1 | 154880207650 | 196116/226532/221504 | 241988/379760/370440 | 30536/108708/93484 | 15.30/19.64 |
-| 2 | 154880207963 | 195960/226652/222452 | 242308/378084/376892 | 31616/104396/93360 | 12.06/18.60 |
-| 3 | 154880207991 | 193324/224556/221312 | 261144/365064/356716 | 31684/106080/94236 | 15.92/21.02 |
+The [pilot](https://github.com/0xBokare/0xOwl-SDK/actions/runs/50218553600) measured 18–22 ms scan p95 and roughly 44–65 MiB additional renderer RSS per worker after the first cycle. The 100 ms p95 and 128 MiB renderer growth limits allow for scheduling and roughly twice observed growth. Main and combined SDK increases were below 6 MiB, so allow 32 MiB each for runtime allocation. These are regression alarms on CI, not hardware guarantees. Retain per-cycle samples for trend review. A rising RSS alone cannot establish a leak or a plateau.
 
-Main FD baseline/peak/final ranges: 143–146/144–147/142. SDK FD: 186–193/205–211/204–210. Renderer FD slots: 1024 throughout (capacity, not open descriptors). Guest/shell listeners: 30/12 throughout. Children: 5–6/6/6. Connections, pending, active and draining: 0/1/0; queued bytes zero. Peak CPU percentages across shards: main 61.63–189.11, renderer 34.38–189.11, SDK 80–189.11; multicore percentages can exceed 100. Baseline CPU zero (initial sample); final main 4.02–14.72, renderer 7.28–24.54, SDK 0–2.43. Memory grew; longer sustained-session behavior remains unverified. No protected handles were inspected.
+Sample every 500 ms and at cycle boundaries. RSS includes shared pages. CPU is percent of one core per sampling interval, with no delta at initial baseline. Renderer FDSize is table capacity because the sandbox blocks descriptor enumeration. Actual main and SDK descriptor counts must stay within 25% of warm counts or eight extra, whichever is greater. Allow two extra processes or listeners for transient lifecycle activity. Check for zero remaining connections, approvals, operations, drains and queued output after every navigation. The child count covers Electron metrics and the two persistent clients. Inspect JSON artifacts for all workers, including failures.
 
-## Recovery checklist
+## Reproduce
 
-- PASS: historical numerical endurance targets and four successful shard jobs.
-- PASS: historical SDK pin matches observed browser revision.
-- NOT RUN: independent schema digest recomputation, full original requirement-level matrix, exhaustive event/error coverage review, clean installed examples review, sustained single-session qualification, unified physical bundle and individual distribution checksum verification.
-- BLOCKED: original interrupted local working tree and stash recovery from this remote-only inspection.
-- MANUAL VERIFICATION REQUIRED: native System Terminal workflow on physical Kali, independent security/accessibility assessment, legal clearance.
-- NOT RUN: final CI at the documentation commit; historical evidence above applies to the explicitly recorded tested revision.
+Follow [development](development.md) and [event and error handling](event-lifecycle.md). From the clean SDK checkout, retrieve the browser push candidate and SDK push packages for the exact revisions into separate directories outside the tree. Run `bash scripts/physical-kit.sh /path/to/candidate /path/to/packages /tmp/bowl-kali` using a new destination. Follow the [Kali guide](../physical/README.md). The packaged integration job builds its own executable from pinned source. Its hash may differ from the browser CI candidate.
 
-Next: recover local changes without reset; inspect original acceptance requirements and integration logs; run missing tests and assemble physical bundle; verify final CI and update this report. No merge, publication, version change, repository rename or Phase 15 authorization.
+The MIT package metadata and dependencies are inventoried in the package job. Read-only [PyPI](https://pypi.org/pypi/bowl-sdk/json) and [npm](https://registry.npmjs.org/@bowl%2fsdk) checks do not confer ownership or permission to publish. Retain the [rename procedure](repository-rename-checklist.md). No independent security, accessibility, legal or publication approval is implied.
 
-Recommendation: ENGINEERING QUALIFICATION INCOMPLETE.
+## Historical recovery
+
+The [original recovery snapshot](phase14.3-recovery.md) records the earlier pilot and the limitations of a remote-only inspection. The current checkout includes the recovered work, regenerated schema, package verification and kit. Use the head-specific checks linked above for results.

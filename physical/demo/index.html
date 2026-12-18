@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bowl protocol fixture</title>
+<style>
+:root{color-scheme:light dark;font:18px system-ui}body{max-width:36rem;margin:3rem auto;padding:1rem}
+button,input{font:inherit;padding:.4rem}table{border-collapse:collapse}th,td{padding:.5rem;border:1px solid}
+</style>
+<h1>Bowl local form</h1>
+<p>Use synthetic records only. Reload to clear the table.</p>
+<form><label>Search fixture <input maxlength="24" pattern="[a-zA-Z0-9]+" required></label>
+<button>Run fixture</button></form>
+<p role="status">Ready</p>
+<table><caption>Processed samples</caption><thead><tr><th>Query</th><th>Status</th></tr></thead><tbody></tbody></table>
+<p><a href="./index.html">Fresh document</a></p>
+<script>
+document.querySelector('form').onsubmit = event => {
+ event.preventDefault()
+ const value = document.querySelector('input').value
+ const row = document.querySelector('tbody').insertRow()
+ row.insertCell().textContent = value
+ row.insertCell().textContent = 'Processed'
+ document.querySelector('[role=status]').textContent = 'Result ' + value
+}
+</script>
+</html>
