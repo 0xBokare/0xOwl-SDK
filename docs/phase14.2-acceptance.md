@@ -6,7 +6,7 @@ Recovery started from 8df83c7 while the browser at d58adbb had failed both visua
 
 Use the [browser revision and digest](protocol-compatibility.md). Refresh the schema, manifest, conformance fixtures and package copies with the listed commands. Protocol 1 remains experimental. The digest and public API are unchanged. The [overhead artwork](rebranding.md) replaces the old side profile. Check both SDK wordmarks and the transparent symbol against the same pinned source. The SDK checkout remains self-contained.
 
-The package job tests the wheel, source archive and npm tarball. The installed examples exercise local pairing, authorized tab enumeration, discovery, fill, click, text and table extraction, cancellation, a server timeout, denied navigation without a grant, continued service and disconnect. The browser harness separately tests approved navigation, tab changes and scope invalidation. Protocol 1 has no arbitrary tab creation or switching method. No background browser discovery or persistent credentials are added.
+The package job tests the wheel, source archive and npm tarball. The installed examples exercise local pairing, authorized tab enumeration, discovery, fill, click, text and table extraction, cancellation, a server timeout, denied navigation without a grant, continued service and disconnect. Fresh Python and Node sessions also test explicitly approved navigation to a loopback destination and the end of document authority. The browser harness tests tab changes and scope invalidation. Protocol 1 has no arbitrary tab creation or switching method. No background browser discovery or persistent credentials are added.
 
 ## Evidence and scope
 

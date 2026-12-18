@@ -17,7 +17,10 @@ src = (browser / "tests/phase13-desktop.cjs").read_text()
 src = replace_once(
     src,
     " await stage('native-system-terminal-reference-clients',async()=>{",
-    " await stage('native-system-terminal-installed-sdk',async()=>{",
+    (
+        Path(__file__).resolve().parents[1] / "tests/fixtures/navigation-stage.inc"
+    ).read_text()
+    + " await stage('native-system-terminal-installed-sdk',async()=>{",
 )
 src = replace_once(
     src,
