@@ -24,6 +24,15 @@ for await (const line of createInterface({ input: process.stdin })) {
     const page = b.authorizedTab();
     assert.equal(await page.origin(), p.origin);
     assert.equal(await page.title(), "Bowl protocol fixture");
+    if (p.sustained) {
+      const began = performance.now();
+      let reads = 0;
+      for (; reads < 100; reads++) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        assert.equal(await page.title(), "Bowl protocol fixture");
+      }
+      console.log(JSON.stringify({ reads, seconds: (performance.now() - began) / 1000 }));
+    }
     if (p.form) {
       await b.subscribe();
       const op = b.start("wait.text", {

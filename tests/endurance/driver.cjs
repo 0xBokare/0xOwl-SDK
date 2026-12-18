@@ -151,8 +151,9 @@ module.exports = async ({
       assert.equal(new URL(guest.getURL()).origin, origin);
       const pair = await act({ action: "pair" });
       assert.equal(pair.target.origin, origin);
-      const response = once(child.lines, "line", {
-        signal: AbortSignal.timeout(60000),
+      const sustained = cycles === 25 && i === 37;
+      let response = once(child.lines, "line", {
+        signal: AbortSignal.timeout(sustained ? 170000 : 60000),
       });
       response.catch(() => {});
       child.stdin.write(
@@ -162,6 +163,7 @@ module.exports = async ({
           code: pair.code,
           origin,
           path: route,
+          sustained,
           form,
         }) + "\n",
       );
@@ -177,6 +179,15 @@ module.exports = async ({
       await focus();
       await act({ action: "approve", id: pending.id, allow: true });
       stats.connections++;
+      if (sustained) {
+        const [summary] = await response;
+        const { reads, seconds } = JSON.parse(summary);
+        assert.equal(reads, 100);
+        assert(seconds >= 99 && seconds < 170);
+        stats.sustained = { language: index ? "node" : "python", reads, seconds };
+        response = once(child.lines, "line", { signal: AbortSignal.timeout(60000) });
+        response.catch(() => {});
+      }
       // Every write traverses the real browser confirmation on this disposable X display.
       for (let j = 0; j < (form ? 11 : 1); j++) await dialog("allow");
       const [line] = await response;

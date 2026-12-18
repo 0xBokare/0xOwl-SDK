@@ -25,6 +25,15 @@ for line in sys.stdin:
     ) as b:
         page = b.authorized_tab()
         assert page.origin() == p["origin"] and page.title() == "Bowl protocol fixture"
+        if p["sustained"]:
+            began = time.monotonic()
+            for read in range(100):
+                time.sleep(1)  # One read per second within the original grant.
+                assert page.title() == "Bowl protocol fixture"
+            print(
+                json.dumps({"reads": read + 1, "seconds": time.monotonic() - began}),
+                flush=True,
+            )
         if p["form"]:
             b.subscribe()
             op = b.start("wait.text", {"text": "absent-endurance", "timeoutMs": 5000})
