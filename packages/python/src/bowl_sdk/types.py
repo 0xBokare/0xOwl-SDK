@@ -1,6 +1,17 @@
 from typing import Literal, TypedDict
 
-Capability = Literal["metadata", "discover", "extract", "interact", "navigate", "events"]
+Capability = Literal[
+    "metadata",
+    "discover",
+    "extract",
+    "interact",
+    "navigate",
+    "events",
+    "dom",
+    "styles",
+    "accessibility",
+    "highlight",
+]
 Direction = Literal["up", "down", "top", "bottom"]
 
 
@@ -83,3 +94,33 @@ class Image(TypedDict):
 
 
 Tables = list[list[list[str]]]
+
+
+class DOMField(TypedDict):
+    key: str
+    value: str
+
+
+class DOMNode(TypedDict):
+    ref: str
+    parent: str | None
+    tag: str
+    depth: int
+    children: int
+    visible: bool
+    focused: bool
+    enabled: bool
+    text: str
+    attributes: list[DOMField]
+    width: float
+    height: float
+    x: float
+    y: float
+
+
+class DOMPage(TypedDict):
+    rows: list[DOMNode]
+    more: bool
+    details: list[DOMField]
+    document: str
+    frame: str

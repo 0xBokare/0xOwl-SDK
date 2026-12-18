@@ -1,9 +1,9 @@
 name: Extended memory qualification
 on:
   push:
-    branches: [phase-15/workflow-sdk, phase-14.4/memory-stability]
+    branches: [phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability]
   pull_request:
-    branches: [phase-14.4/memory-stability, phase-14.3/sdk-qualification]
+    branches: [phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
 permissions:
   contents: read
 jobs:

@@ -60,3 +60,16 @@ const button=document.createElement('button')
 button.textContent='Shadow sample'
 root.append(button)
 </script>
+<section aria-label="DOM practice" style="display:grid;gap:1rem;grid-template-columns:1fr 1fr">
+ <article id="sample-card" data-testid="local-card"><header>Local records</header>
+ <ul style="display:flex;gap:2rem"><li>North</li><li>South</li></ul></article>
+ <article><button id="change-card">Update card</button><output aria-live="polite">0 updates</output></article>
+ <iframe title="Local frame" srcdoc="<h2>Inner sample</h2>"></iframe>
+ <iframe title="Opaque boundary" sandbox srcdoc="<p>Restricted fixture</p>"></iframe>
+</section>
+<script>
+let updates=0
+document.querySelector('#change-card').onclick=()=>{
+ document.querySelector('#change-card + output').textContent=(++updates)+' updates'
+}
+</script>

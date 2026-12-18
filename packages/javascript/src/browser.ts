@@ -7,6 +7,8 @@ import {
 import { error } from "./errors.js";
 import type { Method, Params, Result, ProtocolEvent } from "./generated.js";
 
+export type DOMQuery = Params<"dom.read">;
+export type DOMNode = Result<"dom.read">["rows"][number];
 export type ElementInfo = Result<"element.info">;
 export interface Scan {
   elements: readonly Element[];
@@ -98,6 +100,24 @@ export class Browser {
   }
 }
 export class Page {
+  domSupport(options?: RequestOptions) {
+    return this.request("dom.support", {}, options);
+  }
+  dom(params: DOMQuery = { op: "inspect" }, options?: RequestOptions) {
+    return this.request("dom.read", params, options);
+  }
+  domFind(query: string, offset = 0, options?: RequestOptions) {
+    return this.dom({ op: "find", query, offset }, options);
+  }
+  domStyle(ref: string, options?: RequestOptions) {
+    return this.request("dom.style", { ref }, options);
+  }
+  domAccessibility(ref: string, options?: RequestOptions) {
+    return this.request("dom.accessibility", { ref }, options);
+  }
+  domHighlight(ref: string, options?: RequestOptions) {
+    return this.request("dom.highlight", { ref }, options);
+  }
   constructor(private readonly browser: Browser) {}
   request<M extends Method>(
     method: M,

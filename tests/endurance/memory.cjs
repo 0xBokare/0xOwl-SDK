@@ -408,6 +408,31 @@ module.exports = async (ctx) => {
       p95: row.p95,
     });
   }
+  async function inspectDocument() {
+    data.inspections ??= [];
+    const timing = { bytes: 0, queries: [], selections: [], highlights: [] };
+    const timed = async (line,group) => {
+      const before = performance.now();
+      const result = await command(line);
+      timing[group].push(performance.now()-before);
+      timing.bytes += Buffer.byteLength(JSON.stringify(result));
+      return result;
+    };
+    for(let n=0;n<10;n++){
+      const found=await timed('dom find body','queries');
+      assert.equal(found.rows.length,1);
+      add('domQueries');
+      if(n%2===0){
+        const id=found.rows[0].ref;
+        assert.equal((await timed('dom inspect '+id,'selections')).rows[0].tag,'body');
+        add('domSelections');
+        await timed('dom highlight '+id,'highlights');
+        add('domHighlights');
+      }
+    }
+    await command('dom highlight clear');
+    data.inspections.push(timing);
+  }
   async function programs() {
     const library = (action, extra) => call("workflowLibrary", { action, ...extra });
     const workflow = {
@@ -466,6 +491,7 @@ module.exports = async (ctx) => {
     await samples("browsed");
     data.stage = "sdk";
     await programs();
+    await inspectDocument();
     await permission();
     await exercise("sdk");
     data.stage = "project";

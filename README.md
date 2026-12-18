@@ -94,3 +94,5 @@ MIT © 2026 0xBokare.
 ## Reviewed program preview
 
 Read the [Phase 15 API and sample guide](docs/phase15-acceptance.md) for typed locator queries and optional reviewed programs on the pinned browser.
+
+See [optional DOM inspection](docs/phase16-acceptance.md) for Python and TypeScript examples.

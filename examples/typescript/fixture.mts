@@ -30,7 +30,17 @@ try {
     socketPath,
     instance,
     label: "Installed TypeScript SDK",
-    capabilities: ["metadata", "discover", "interact", "extract", "events"],
+    capabilities: [
+      "metadata",
+      "discover",
+      "interact",
+      "extract",
+      "events",
+      "dom",
+      "styles",
+      "accessibility",
+      "highlight",
+    ],
     ...(process.stdin.isTTY ? {} : { credentialProvider: pipeCode }),
   });
   const page = browser.authorizedTab();
@@ -41,6 +51,16 @@ try {
     throw Error("Controlled fixture required");
   console.log(prefix + "_TITLE", await page.title());
   await browser.subscribe();
+  const node = (await page.domFind("body")).rows[0];
+  if (
+    (await page.domSupport()).version !== 1 ||
+    !node ||
+    node.tag !== "body" ||
+    !(await page.domStyle(node.ref)).details.length ||
+    !(await page.domAccessibility(node.ref)).details.length
+  )
+    throw Error("DOM inspection failed");
+  await page.domHighlight(node.ref);
   const query = page.locator("Search fixture", { role: "textbox" });
   if (
     (await browser.workflowSupport()).version !== 2 ||

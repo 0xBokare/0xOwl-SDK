@@ -91,6 +91,15 @@ src = src.replace(
 src = src.replace("PHASE13_REPORT ", "SDK_BROWSER_REPORT ").replace(
     "PHASE13_STAGE_PASS ", "SDK_BROWSER_STAGE_PASS "
 )
+anchor = " await stage('disable-and-cleanup',async()=>{"
+src = replace_once(
+    src,
+    anchor,
+    (
+        Path(__file__).resolve().parents[1] / "tests/fixtures/program-stage.inc"
+    ).read_text()
+    + anchor,
+)
 (browser / "tests/phase14-sdk.cjs").write_text(src)
 pack = (browser / "tests/phase13-packaged.py").read_text()
 pack = replace_once(

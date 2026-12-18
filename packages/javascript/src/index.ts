@@ -1,4 +1,6 @@
 export {
+  type DOMNode,
+  type DOMQuery,
   Browser,
   Page,
   Locator,

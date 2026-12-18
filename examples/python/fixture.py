@@ -35,7 +35,17 @@ def main():
         socket_path,
         instance,
         label="Installed Python SDK",
-        capabilities=["metadata", "discover", "interact", "extract", "events"],
+        capabilities=[
+            "metadata",
+            "discover",
+            "interact",
+            "extract",
+            "events",
+            "dom",
+            "styles",
+            "accessibility",
+            "highlight",
+        ],
         credential_provider=provider,
     ) as browser:
         page = browser.authorized_tab()
@@ -47,6 +57,11 @@ def main():
             raise RuntimeError("Controlled fixture required")
         print("PYTHON_TITLE", page.title(), flush=True)
         browser.subscribe()
+        assert page.dom_support()["version"] == 1
+        node = page.dom_find("body")["rows"][0]
+        assert node["tag"] == "body" and page.dom("style", ref=node["ref"])["details"]
+        assert page.dom("accessibility", ref=node["ref"])["details"]
+        page.dom("highlight", ref=node["ref"])
         assert browser.workflow_support()["version"] == 2
         assert page.locator("Search fixture", "textbox").count() == 1
         scan = page.scan()
