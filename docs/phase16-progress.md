@@ -16,3 +16,7 @@ Resume from git log and the latest hosted checks on the two phase-16 branches. P
 Initial SDK 524b2ca passed installed SDK integration (50363660643), package and contract checks and standard endurance. Each installed saved-program walkthrough verified both records. Final pin and legacy metadata probes require fresh qualification. Use the physical kit README for manual acceptance.
 
 The timed workload opens and closes Explore twice per round, verifies the lazy root, then samples 20 queries, ten selections and ten highlights. Browser pin and manifest are produced by sync-contract.sh. Keep the optional extension additive. Remaining engineering includes richer table previews, full AX metadata and live subtree updates. Do not begin Phase 17.
+
+## Recovery checkpoint
+
+SDK 976c54d passed installed package qualification and standard endurance. Extended run 50365511445 stopped in the 30-minute job after 38 completed rounds. A DOM query was rejected with BUSY during unneeded Inspector cleanup. The browser now releases owned resources only and the harness checks the active tab is idle after closing Explore. No action retry or assertion suppression. Regenerate the kit from the new pair and verify both timed jobs.

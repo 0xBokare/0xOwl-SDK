@@ -416,6 +416,7 @@ module.exports = async (ctx) => {
       await until(()=>ui('document.querySelector(\'[aria-label="Explore document"]\')?.textContent.includes("html")'),"lazy document root");
       await settings();
       await until(()=>ui('!document.querySelector("#explore-dom")'),"Inspector closed");
+      await until(async()=>{const state=await call("getState");return state.active===initial&&state.tabs.some(t=>t.id===initial&&!t.busy);},"Inspector cleanup drained");
       add("inspectorCycles");
     }
     data.inspections ??= [];
