@@ -7,7 +7,7 @@ import time
 import resource
 from pathlib import Path
 from urllib.parse import urlsplit
-from bowl_sdk import Browser, OperationCancelledError, BowlError
+from bowl_sdk import Browser, OperationCancelledError, OperationTimeoutError, BowlError
 
 
 def pipe_code():
@@ -88,6 +88,20 @@ def main():
             page.title()
             samples.append((time.perf_counter() - before) * 1000)
             time.sleep(0.12)
+        assert len(browser.authorized_tabs()) == 1
+        assert "Result two" in page.extract_text()
+        try:
+            page.wait_for_text("sdk-absent-fixture-marker", timeout_ms=250)
+            raise AssertionError("Missing text did not time out")
+        except OperationTimeoutError as exc:
+            assert exc.code == "OPERATION_TIMEOUT"
+        try:
+            page.navigate(origin + "/")
+            raise AssertionError("Navigation without a grant succeeded")
+        except BowlError as exc:
+            assert exc.code == "CAPABILITY_DENIED"
+        assert browser.version() == "0.0.1"
+        print("PYTHON_SCOPE_TIMEOUT_PASS", flush=True)
         samples.sort()
         print(
             "PYTHON_METRICS",

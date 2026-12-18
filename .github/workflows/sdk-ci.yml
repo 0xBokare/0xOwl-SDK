@@ -98,7 +98,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: 0xBokare/zero-brouser
-          ref: a3f82dca85bd89834ecab7b767cd45ceb4b538db
+          ref: 37d5982fcefaac17559de6ff4c8ea482000d22cb
           path: .browser
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -106,6 +106,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --prefix .browser
       - run: |
+          python3 scripts/brand-assets.py .browser
           bash scripts/sync-contract.sh .browser
           git diff --exit-code -- protocol/generated
           node scripts/generate-types.mjs --check
@@ -121,7 +122,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: 0xBokare/zero-brouser
-          ref: a3f82dca85bd89834ecab7b767cd45ceb4b538db
+          ref: 37d5982fcefaac17559de6ff4c8ea482000d22cb
           path: .browser
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -140,7 +141,7 @@ jobs:
       - name: Pinned browser source build
         working-directory: .browser
         run: |
-          test "$(git rev-parse HEAD)" = a3f82dca85bd89834ecab7b767cd45ceb4b538db
+          test "$(git rev-parse HEAD)" = 37d5982fcefaac17559de6ff4c8ea482000d22cb
           node scripts/verify-lock.cjs
           npm ci
           node node_modules/electron/install.js
@@ -148,9 +149,14 @@ jobs:
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
           npm run build
           sudo apt-get update -qq
-          sudo apt-get install -y openbox wmctrl xdotool scrot squashfs-tools binutils python3-pyatspi at-spi2-core dbus-x11 xclip
+          sudo apt-get install -y openbox wmctrl xdotool scrot squashfs-tools binutils python3-pyatspi at-spi2-core dbus-x11 xclip python3-markdown
           bash ../scripts/sync-contract.sh "$PWD"
           git -C .. diff --exit-code -- protocol/generated
+      - name: Compare actual browser and SDK README headers
+        run: |
+          /usr/bin/python3 scripts/readme-proof.py
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -e -c 'openbox >/tmp/readme-wm.log 2>&1 & for i in $(seq 1 50); do wmctrl -m >/dev/null 2>&1 && break; sleep .1; done; wmctrl -m; timeout 30s .browser/node_modules/.bin/electron scripts/readme-capture.cjs'
+          python3 .browser/scripts/capture-inventory.py browser-evidence 'readmes-*.png' ${{ github.event.pull_request.head.sha || github.sha }} "$(git -C .browser rev-parse HEAD)"
       - name: Actual Electron and native terminal installed SDK qualification
         working-directory: .browser
         run: |

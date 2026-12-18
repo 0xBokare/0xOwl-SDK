@@ -1,4 +1,9 @@
-import { Browser, OperationCancelledError, BowlError } from "@bowl/sdk";
+import {
+  Browser,
+  OperationCancelledError,
+  OperationTimeoutError,
+  BowlError,
+} from "@bowl/sdk";
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 async function pipeCode() {
@@ -94,6 +99,25 @@ try {
     samples.push(performance.now() - before);
     await new Promise((r) => setTimeout(r, 120));
   }
+  if ((await browser.authorizedTabs()).length !== 1)
+    throw Error("Unexpected tab scope");
+  if (!(await page.extractText()).includes("Result beta"))
+    throw Error("Missing extracted text");
+  try {
+    await page.waitForText("sdk-absent-fixture-marker", { timeoutMs: 250 });
+    throw Error("Missing text did not time out");
+  } catch (e) {
+    if (!(e instanceof OperationTimeoutError) || e.code !== "OPERATION_TIMEOUT")
+      throw e;
+  }
+  try {
+    await page.navigate((await page.origin()) + "/");
+    throw Error("Navigation without a grant succeeded");
+  } catch (e) {
+    if (!(e instanceof BowlError) || e.code !== "CAPABILITY_DENIED") throw e;
+  }
+  if ((await browser.version()) !== "0.0.1") throw Error("Version mismatch");
+  console.log(prefix + "_SCOPE_TIMEOUT_PASS");
   samples.sort((a, b) => a - b);
   const used = process.cpuUsage(cpu);
   console.log(

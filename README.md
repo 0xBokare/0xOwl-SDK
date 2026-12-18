@@ -1,10 +1,12 @@
 # Bowl SDK
 
-<p align="center"><img src="docs/branding/bowl-sdk-logo.svg" width="300" alt="Bowl SDK logo"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/branding/bowl-sdk-logo-dark.svg"><img src="docs/branding/bowl-sdk-logo.svg" width="300" alt="Bowl SDK overhead symbol and wordmark"></picture></p>
 
 Official independent Python and Node.js client libraries for the **experimental** Bowl local browser automation protocol. Browse. Script. Automate. Investigate.
 
 [Browser repository](https://github.com/0xBokare/zero-brouser) · [Phase 14 foundation](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
+
+[Phase 14.2 qualification](docs/phase14.2-acceptance.md)
 
 ## Status
 
