@@ -35,6 +35,27 @@ export class Browser {
   ): Operation<M> {
     return this.client.start(method, params, options);
   }
+  workflowSupport() {
+    return this.request("workflow.support", {});
+  }
+  async validateWorkflow(workflowId: string) {
+    if ((await this.workflowSupport()).version !== 2)
+      throw error("UNSUPPORTED_METHOD");
+    return this.request("workflow.validate", { workflowId });
+  }
+  async runWorkflow(workflowId: string, options?: RequestOptions) {
+    await this.validateWorkflow(workflowId);
+    return this.start("workflow.run", { workflowId }, options);
+  }
+  workflowStatus(operation: Operation<"workflow.run">) {
+    return this.request("workflow.status", { id: operation.id });
+  }
+  pauseWorkflow(operation: Operation<"workflow.run">) {
+    return this.request("workflow.pause", { id: operation.id });
+  }
+  resumeWorkflow(operation: Operation<"workflow.run">) {
+    return this.request("workflow.resume", { id: operation.id });
+  }
   protocolInfo() {
     return this.request("protocol.info", {});
   }
@@ -109,6 +130,9 @@ export class Page {
     return (await this.request("element.list", { offset, limit })).elements.map(
       (e) => new Element(this, e),
     );
+  }
+  locator(name: string, options: LocatorOptions = {}) {
+    return new Locator(this, name, { ...options });
   }
   async findAll(name: string, role?: string) {
     return (
@@ -258,5 +282,48 @@ export class Element {
       { ref: this.ref, timeoutMs: o.timeoutMs ?? 3000 },
       o,
     );
+  }
+}
+
+export interface LocatorOptions {
+  role?: string;
+  partial?: boolean;
+  ignoreCase?: boolean;
+  enabled?: boolean;
+}
+
+export class Locator {
+  constructor(
+    private readonly page: Page,
+    private readonly name: string,
+    private readonly options: LocatorOptions,
+  ) {}
+  async preview() {
+    if (!this.name || typeof this.name !== "string" || this.name.length > 200)
+      throw error("INVALID_REQUEST");
+    const scan = await this.page.scan(100);
+    if (scan.possiblyTruncated) throw error("RATE_LIMITED");
+    const { role, partial, ignoreCase, enabled } = this.options;
+    const norm = (s: string) => (ignoreCase ? s.toLowerCase() : s);
+    return scan.elements.filter(
+      (item) =>
+        (role === undefined || item.role === role) &&
+        (enabled === undefined || item.enabled === enabled) &&
+        (partial
+          ? norm(item.name).includes(norm(this.name))
+          : norm(item.name) === norm(this.name)),
+    );
+  }
+  async count() {
+    return (await this.preview()).length;
+  }
+  async one(index?: number) {
+    const rows = await this.preview();
+    if (index === undefined && rows.length > 1)
+      throw error("AMBIGUOUS_ELEMENT");
+    const i = index ?? 0;
+    if (!Number.isInteger(i) || i < 0 || i >= rows.length)
+      throw error("ELEMENT_NOT_FOUND");
+    return rows[i];
   }
 }

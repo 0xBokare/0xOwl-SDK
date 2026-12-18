@@ -41,6 +41,7 @@ const ajv: Ajv = new (require("ajv/dist/2020").default)({
   coerceTypes: false,
   useDefaults: false,
 });
+ajv.addFormat("uuid", /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i);
 const validators = new Map<string, ValidateFunction>();
 for (const k of [
   "connect",

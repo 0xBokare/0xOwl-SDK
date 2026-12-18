@@ -408,11 +408,64 @@ module.exports = async (ctx) => {
       p95: row.p95,
     });
   }
+  async function programs() {
+    const library = (action, extra) => call("workflowLibrary", { action, ...extra });
+    const workflow = {
+      name: "Measured checkpoint", version: 2, origin,
+      limits: { steps: 20, iterations: 12, ms: 15000 },
+      steps: [
+        { action: "repeat", breakpoint: true, count: 10, steps: [
+          { action: "locate", target: { role: "textbox", name: "Search fixture" }, as: "count" }
+        ] },
+        { action: "assert", when: { left: { from: "count" }, op: "eq", right: { literal: 1 } } },
+      ]
+    };
+    const wait = { ...workflow, steps: [
+      { action: "wait", when: { is: "text", value: "absent-program-marker" }, timeoutMs: 10000 }
+    ] };
+    await focus();
+    data.programs ??= [];
+    const times = {};
+    const bad = await library("validate", { workflow: { ...workflow, steps: [{ action: "repeat", count: 999 }] } });
+    assert.equal(bad.ok, false);
+    add("invalidPrograms");
+    for (const item of [workflow, wait]) {
+      const { id } = await library("save", { id: null, workflow: item });
+      const before = performance.now();
+      const plan = await command("workflow prepare " + id);
+      const pending = call("command", plan.command);
+      await until(async () => (await command("workflow status")).status === (item === wait ? "waiting" : "paused"), "workflow checkpoint");
+      if (item === wait) {
+        const t = performance.now();
+        await command("workflow stop");
+        assert.equal((await pending).code, "CANCELLED");
+        times.cancelMs = performance.now() - t;
+        add("programCancellations");
+      } else {
+        times.startMs = performance.now() - before;
+        const t = performance.now();
+        await command("workflow resume");
+        const result = await pending;
+        assert.equal(result.ok, true, result.code);
+        assert.equal(result.data.operations, 10);
+        times.resumedMs = performance.now() - t;
+        add("programResumes");
+        add("programLocators", 10);
+      }
+      await library("delete", { id });
+    }
+    const start = performance.now();
+    assert.equal(await command('locator count \'{"role":"textbox","name":"Search fixture"}\''), 1);
+    times.locatorMs = performance.now() - start;
+    add("programLocators");
+    data.programs.push(times);
+  }
   async function cycle(i) {
     data.stage = "browsing";
     await browse();
     await samples("browsed");
     data.stage = "sdk";
+    await programs();
     await permission();
     await exercise("sdk");
     data.stage = "project";

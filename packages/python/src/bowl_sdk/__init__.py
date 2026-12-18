@@ -1,6 +1,6 @@
 """Bowl SDK — experimental Linux local automation."""
 
-from .browser import Browser, Page, Element, Scan
+from .browser import Browser, Page, Element, Scan, Locator
 from .client import Operation
 from .errors import (
     BowlError,
@@ -25,6 +25,7 @@ __version__ = "0.0.1"
 __all__ = [
     "Browser",
     "Page",
+    "Locator",
     "Element",
     "Scan",
     "Operation",

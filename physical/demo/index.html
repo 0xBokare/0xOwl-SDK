@@ -25,3 +25,38 @@ document.querySelector('form').onsubmit = event => {
 }
 </script>
 </html>
+<details>
+<summary>Additional locator exercises</summary>
+<label>Queue <select><option>North</option><option>South</option></select></label>
+<label><input type="checkbox"> Reviewed</label>
+<label><input type="radio" name="group"> A</label>
+<label><input type="radio" name="group"> B</label>
+<div id="primary"><button data-testid="first">Duplicate</button></div>
+<div id="secondary"><button>Duplicate</button></div>
+<button id="delay">Load sample</button>
+<div id="dynamic" aria-live="polite"></div>
+<div id="shadow"></div>
+</details>
+<p id="validation" role="alert"></p>
+<script>
+document.querySelector('form input').addEventListener('invalid',()=>{
+ document.querySelector('#validation').textContent='Supply 1 to 24 letters or digits.'
+})
+document.querySelector('form input').addEventListener('input',()=>{
+ document.querySelector('#validation').textContent=''
+})
+document.querySelector('#delay').onclick=()=>{
+ const output=document.querySelector('#dynamic')
+ output.replaceChildren()
+ setTimeout(()=>{
+  const button=document.createElement('button')
+  button.textContent='Delayed record'
+  button.onclick=()=>button.remove()
+  output.replaceChildren(button)
+ },450)
+}
+const root=document.querySelector('#shadow').attachShadow({mode:'open'})
+const button=document.createElement('button')
+button.textContent='Shadow sample'
+root.append(button)
+</script>

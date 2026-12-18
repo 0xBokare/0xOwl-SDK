@@ -6,7 +6,7 @@ const sample=s=>{
  if(s.type==='array')return Array.from({length:s.minItems||0},()=>sample(s.items));
  if(s.type==='integer'||s.type==='number')return s.minimum??0;
  if(s.type==='boolean')return true;if(s.type==='null')return null;
- if(s.type==='string'){if(s.pattern?.includes('@'))return '@0123456789abcdef-1';if(s.pattern?.includes('{64}'))return '0'.repeat(64);return 'fixture';}
+ if(s.type==='string'){if(s.format==='uuid')return 'be65e8ba-6836-437c-8de3-3df608f59ce8';if(s.pattern?.includes('@'))return '@0123456789abcdef-1';if(s.pattern?.includes('{64}'))return '0'.repeat(64);return 'fixture';}
  throw Error('Unhandled schema');
 };
 const cases=Object.fromEntries(Object.entries(schema.methods).map(([method,s])=>[method,{params:sample(s.params),result:sample(s.result),invalidParams:{unexpected:true},invalidResult:null}]));
