@@ -42,13 +42,16 @@ function monitor(app, guest, win, clients) {
             cpu += (100000 * (used - prev.used)) / ticks / (now - prev.now);
           prior.set(pid, { used, now });
           rss += Number(/VmRSS:\s+(\d+)/.exec(proc(pid, "status"))[1]);
-          fd += fs.readdirSync("/proc/" + pid + "/fd").length;
+          // Sandbox restricts renderer fd enumeration. FDSize is capacity only.
+          if (name === "renderers")
+            fd += Number(/FDSize:\s+(\d+)/.exec(proc(pid, "status"))[1]);
+          else fd += fs.readdirSync("/proc/" + pid + "/fd").length;
         } catch (e) {
           if (e.code !== "ENOENT" && e.code !== "ESRCH") throw e;
         }
       }
       result[name + "KiB"] = rss;
-      result[name + "FD"] = fd;
+      result[name + (name === "renderers" ? "FDSlots" : "FD")] = fd;
       result[name + "CPU"] = Number(cpu.toFixed(2));
     }
     return result;
@@ -218,10 +221,10 @@ module.exports = async ({
       "shellListeners",
       "sdkFD",
       "mainFD",
-      "renderersFD",
+      "renderersFDSlots",
       "children",
     ]) {
-      const budget = key.endsWith("FD")
+      const budget = key.includes("FD")
         ? Math.max(8, Math.ceil(warm[key] * 0.25))
         : 2;
       assert(
