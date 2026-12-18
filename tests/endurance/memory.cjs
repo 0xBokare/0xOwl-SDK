@@ -7,6 +7,7 @@ const { spawn, execFileSync } = require("node:child_process"),
   { once } = require("node:events");
 const { BrowserWindow, webContents } = require("electron");
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+const inventory = require("./descriptors.cjs");
 const sdk = require("./endurance.cjs");
 module.exports = async (ctx) => {
   const {
@@ -118,6 +119,7 @@ module.exports = async (ctx) => {
       guestHeap,
       ...dom,
       liveElements: await ui('document.getElementsByTagName("*").length'),
+      descriptorClasses: inventory(),
       mainFD: fs.readdirSync("/proc/self/fd").length,
       processes: all.length,
       contents: webContents.getAllWebContents().length,
@@ -485,6 +487,30 @@ module.exports = async (ctx) => {
       data.final.mainFD <= data.warm.mainFD + 12,
       "open descriptor growth",
     );
+    if (!minutes) {
+      // Separate concentrated workloads on the short runner only, after
+      // checking the original budget. Keep raw credentials out of diagnostics.
+      data.probes = [];
+      const probe = async (name, action, times) => {
+        const before = inventory();
+        for (let i=0; i<times; i++) await action(i);
+        const after = inventory();
+        data.probes.push({name,times,before,after});
+        console.log("FD_PROBE",JSON.stringify(data.probes.at(-1)));
+        save();
+      };
+      await probe("tab and theme",browse,80);
+      await probe("guest document",i=>guest.loadURL(origin+"/probe-"+(i%6)),400);
+      await probe("revocation",permission,12);
+      await probe("workspace",async i=>{
+        const id=await editor();
+        const stop=await terminals(i);
+        await stop();
+        await focus();await project("close",{id});
+        await settings();
+      },18);
+      await probe("installed",()=>exercise("probe"),2);
+    }
     data.outcome = "completed";
     console.log(
       "MEMORY_COMPLETE",

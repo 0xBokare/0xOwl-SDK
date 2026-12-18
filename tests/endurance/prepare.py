@@ -36,3 +36,4 @@ memory = """ await stage('memory-workloads',()=>require('./memory.cjs')({
 """
 (root / "memory-main.cjs").write_text(prefix + memory + source[end:])
 (root / "memory.cjs").write_bytes(Path("tests/endurance/memory.cjs").read_bytes())
+(root / "descriptors.cjs").write_bytes(Path("tests/endurance/descriptors.cjs").read_bytes())
