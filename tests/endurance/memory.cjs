@@ -144,7 +144,7 @@ module.exports = async (ctx) => {
     await roundTrip();
     await themes();
   }
-  async function roundTrip(variant = "full") {
+  async function roundTrip(variant = "painted") {
     await focus();
     const next = await command("tab new");
     if (variant === "blank") {
@@ -160,7 +160,7 @@ module.exports = async (ctx) => {
           .find((c) => c.getURL() === origin + "/transient" && !c.isLoading()),
       "new tab",
     );
-    if (variant !== "single") {
+    if (!variant.startsWith("single")) {
       await tab.loadURL(origin + "/second");
       async function navigate(trigger, url) {
         const done = once(tab, "did-finish-load", {
@@ -177,14 +177,22 @@ module.exports = async (ctx) => {
       await navigate(() => tab.navigationHistory.goForward(), "/second");
       add("forward");
     }
-    if (variant === "painted") {
-      const image = await tab.capturePage();
-      assert(!image.isEmpty());
+    // did-finish-load can precede the first compositor surface. Poll only
+    // the local fixture. No pixels are written or sent to the renderer.
+    if (variant.endsWith("painted")) {
+      await until(async () => !(await tab.capturePage()).isEmpty(), "fixture paint");
     }
+    const pid = tab.getOSProcessId();
     await focus();
     await command("tab switch " + initial);
+    if (variant === "single-switch") {
+      await until(async () => !(await guest.capturePage()).isEmpty(), "original tab visible");
+    }
     await command("tab close " + next);
     await until(() => tab.isDestroyed(), "tab released");
+    if (variant === "single-exit") {
+      await until(() => !processes().some(p => p.pid === pid), "renderer exit");
+    }
     add("tabRoundTrips");
   }
   async function themes() {
@@ -517,10 +525,14 @@ module.exports = async (ctx) => {
         save();
       };
       await probe("theme only",themes,40);
-      for (const variant of ["blank","single","full","painted"]) {
+      for (const variant of ["blank","single","full","single-exit","single-switch","single-painted","painted"]) {
         await probe(variant,()=>roundTrip(variant),60);
       }
-      await probe("tab and theme",browse,80);
+      await probe("rapid tab and theme", async () => {
+        await roundTrip("full");
+        await themes();
+      }, 80);
+      await probe("rendered tab and theme",browse,80);
       await probe("guest document",i=>guest.loadURL(origin+"/probe-"+(i%6)),400);
       await probe("revocation",permission,12);
       await probe("workspace",async i=>{
