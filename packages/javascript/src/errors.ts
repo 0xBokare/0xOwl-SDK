@@ -10,7 +10,7 @@ const safe: Record<string, string> = Object.freeze({
   EVENT_OVERFLOW: "Client event queue overflow",
   CLIENT_BUSY: "Client request limit reached",
 });
-export class OwlError extends Error {
+export class BowlError extends Error {
   constructor(
     public readonly code: string,
     public readonly requestId?: string,
@@ -20,22 +20,22 @@ export class OwlError extends Error {
     this.name = new.target.name;
   }
 }
-export class OwlConnectionError extends OwlError {}
-export class ProtocolError extends OwlError {}
-export class AuthenticationError extends OwlError {}
-export class PermissionDeniedError extends OwlError {}
-export class SessionExpiredError extends OwlError {}
-export class SessionRevokedError extends OwlError {}
-export class StaleElementError extends OwlError {}
-export class ElementNotFoundError extends OwlError {}
-export class ElementNotInteractableError extends OwlError {}
-export class OperationBusyError extends OwlError {}
-export class OperationCancelledError extends OwlError {}
-export class OperationTimeoutError extends OwlError {}
-export class RateLimitError extends OwlError {}
+export class BowlConnectionError extends BowlError {}
+export class ProtocolError extends BowlError {}
+export class AuthenticationError extends BowlError {}
+export class PermissionDeniedError extends BowlError {}
+export class SessionExpiredError extends BowlError {}
+export class SessionRevokedError extends BowlError {}
+export class StaleElementError extends BowlError {}
+export class ElementNotFoundError extends BowlError {}
+export class ElementNotInteractableError extends BowlError {}
+export class OperationBusyError extends BowlError {}
+export class OperationCancelledError extends BowlError {}
+export class OperationTimeoutError extends BowlError {}
+export class RateLimitError extends BowlError {}
 export class InvalidResponseError extends ProtocolError {}
 export class UnsupportedMethodError extends ProtocolError {}
-const classes: Record<string, typeof OwlError> = {
+const classes: Record<string, typeof BowlError> = {
   AUTHENTICATION_REQUIRED: AuthenticationError,
   AUTHENTICATION_FAILED: AuthenticationError,
   CAPABILITY_DENIED: PermissionDeniedError,
@@ -58,10 +58,10 @@ const classes: Record<string, typeof OwlError> = {
   RATE_LIMITED: RateLimitError,
   INVALID_RESPONSE: InvalidResponseError,
   UNSUPPORTED_METHOD: UnsupportedMethodError,
-  CONNECTION_CLOSED: OwlConnectionError,
-  ENDPOINT_INVALID: OwlConnectionError,
-  SESSION_DISCONNECTED: OwlConnectionError,
-  BROWSER_UNAVAILABLE: OwlConnectionError,
+  CONNECTION_CLOSED: BowlConnectionError,
+  ENDPOINT_INVALID: BowlConnectionError,
+  SESSION_DISCONNECTED: BowlConnectionError,
+  BROWSER_UNAVAILABLE: BowlConnectionError,
 };
 export const error = (code: string, id?: string, uncertain = false) =>
   new (Object.hasOwn(classes, code) ? classes[code] : ProtocolError)(

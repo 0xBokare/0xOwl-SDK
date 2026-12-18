@@ -1,4 +1,4 @@
-import { Browser, OwlError } from "@0xowl/sdk";
+import { Browser, BowlError } from "@bowl/sdk";
 const browser = await Browser.connect({
   socketPath: process.argv[2],
   instance: process.argv[3],
@@ -22,7 +22,7 @@ try {
     await browser.authorizedTab().title();
     throw Error("Revoked access remained");
   } catch (e) {
-    if (!(e instanceof OwlError) || e.code !== "SESSION_REVOKED") throw e;
+    if (!(e instanceof BowlError) || e.code !== "SESSION_REVOKED") throw e;
   }
   console.log("SDK_REVOCATION_PASS Node");
 } finally {

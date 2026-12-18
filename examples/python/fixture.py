@@ -7,7 +7,7 @@ import time
 import resource
 from pathlib import Path
 from urllib.parse import urlsplit
-from oxowl import Browser, OperationCancelledError, OwlError
+from bowl_sdk import Browser, OperationCancelledError, OperationTimeoutError, BowlError
 
 
 def pipe_code():
@@ -31,7 +31,7 @@ def main():
         origin = page.origin()
         if (
             urlsplit(origin).hostname != "127.0.0.1"
-            or page.title() != "0xOwl protocol fixture"
+            or page.title() != "Bowl protocol fixture"
         ):
             raise RuntimeError("Controlled fixture required")
         print("PYTHON_TITLE", page.title(), flush=True)
@@ -88,6 +88,20 @@ def main():
             page.title()
             samples.append((time.perf_counter() - before) * 1000)
             time.sleep(0.12)
+        assert len(browser.authorized_tabs()) == 1
+        assert "Result two" in page.extract_text()
+        try:
+            page.wait_for_text("sdk-absent-fixture-marker", timeout_ms=250)
+            raise AssertionError("Missing text did not time out")
+        except OperationTimeoutError as exc:
+            assert exc.code == "OPERATION_TIMEOUT"
+        try:
+            page.navigate(origin + "/")
+            raise AssertionError("Navigation without a grant succeeded")
+        except BowlError as exc:
+            assert exc.code == "CAPABILITY_DENIED"
+        assert browser.version() == "0.0.1"
+        print("PYTHON_SCOPE_TIMEOUT_PASS", flush=True)
         samples.sort()
         print(
             "PYTHON_METRICS",
@@ -111,6 +125,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except OwlError as exc:
+    except BowlError as exc:
         print("PYTHON_CLIENT_ERROR", exc.code, file=sys.stderr)
         sys.exit(1)

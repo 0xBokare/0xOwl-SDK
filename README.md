@@ -1,12 +1,18 @@
-# 0xOwl SDK
+# Bowl SDK
 
-Official independent Python and Node.js client libraries for the **experimental** 0xOwl local browser automation protocol. Browse. Script. Automate. Investigate.
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/branding/bowl-sdk-logo-dark.svg"><img src="docs/branding/bowl-sdk-logo.svg" width="300" alt="Bowl SDK overhead symbol and wordmark"></picture></p>
 
-[Browser repository](https://github.com/0xBokare/zero-brouser) · [SDK draft PR](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
+Official independent Python and Node.js client libraries for the **experimental** Bowl local browser automation protocol. Browse. Script. Automate. Investigate.
+
+[Browser repository](https://github.com/0xBokare/zero-brouser) · [Phase 14 foundation](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
+
+[Phase 14.2 qualification](docs/phase14.2-acceptance.md)
 
 ## Status
 
 Version 0.0.1, protocol v1 experimental. Linux x64, Python 3.10+ (qualification matrix below), Node.js 22+ ESM, TypeScript declarations. No published packages. The browser must be separately running and the Automation Server explicitly enabled.
+
+The unpublished previous SDK imports and product-specific error class names are intentionally replaced (no permanent duplicate packages). See [migration](docs/rebranding.md) and [future repository rename checklist](docs/repository-rename-checklist.md).
 
 ## Local installation
 
@@ -27,16 +33,16 @@ npm run build
 npm pack
 ```
 
-Install the produced tarball into a separate Node.js project with npm install /absolute/path/to/0xowl-sdk-0.0.1.tgz. Use ESM (.mjs or package type module). Do not install nonexistent registry releases. Kali users should use venv, not override externally managed system Python.
+Install the produced tarball into a separate Node.js project with npm install /absolute/path/to/bowl-sdk-0.0.1.tgz. Use ESM (.mjs or package type module). Do not install nonexistent registry releases. Kali users should use venv, not override externally managed system Python.
 
 ## Connect
 
-Open a normal tab in 0xOwl, enable Automation Server, select Connect Application, copy the socket path and instance identifier, then enter the one-use code at the SDK's hidden prompt. Review the unverified application label, target and requested permissions in trusted browser settings. Additional reviewed write actions still require per-action approval. Never put credentials in argv, environment variables, logs or version control. Only socket path and instance are nonsecret connection arguments.
+Open a normal tab in Bowl, enable Automation Server, select Connect Application, copy the socket path and instance identifier, then enter the one-use code at the SDK's hidden prompt. Review the unverified application label, target and requested permissions in trusted browser settings. Additional reviewed write actions still require per-action approval. Never put credentials in argv, environment variables, logs or version control. Only socket path and instance are nonsecret connection arguments.
 
 ### Python
 
 ```python
-from oxowl import Browser
+from bowl_sdk import Browser
 
 with Browser.connect(socket_path, instance, capabilities=["metadata", "discover", "extract"]) as browser:
     page = browser.authorized_tab()
@@ -49,7 +55,7 @@ with Browser.connect(socket_path, instance, capabilities=["metadata", "discover"
 ### JavaScript / TypeScript
 
 ```typescript
-import { Browser } from "@0xowl/sdk";
+import { Browser } from "@bowl/sdk";
 
 const browser = await Browser.connect({ socketPath, instance,
   capabilities: ["metadata", "discover", "extract"] });

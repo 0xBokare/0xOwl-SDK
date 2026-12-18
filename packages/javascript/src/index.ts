@@ -11,8 +11,8 @@ export {
   type RequestOptions,
 } from "./client.js";
 export {
-  OwlError,
-  OwlConnectionError,
+  BowlError,
+  BowlConnectionError,
   ProtocolError,
   AuthenticationError,
   PermissionDeniedError,

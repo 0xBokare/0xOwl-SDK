@@ -3,7 +3,7 @@
 from .contracts import ERROR_CODES
 
 
-class OwlError(Exception):
+class BowlError(Exception):
     def __init__(self, code: str, request_id: str | None = None, *, uncertain: bool = False):
         self.code = code
         self.request_id = request_id
@@ -25,55 +25,55 @@ class OwlError(Exception):
         )
 
 
-class OwlConnectionError(OwlError):
+class BowlConnectionError(BowlError):
     pass
 
 
-class ProtocolError(OwlError):
+class ProtocolError(BowlError):
     pass
 
 
-class AuthenticationError(OwlError):
+class AuthenticationError(BowlError):
     pass
 
 
-class PermissionDeniedError(OwlError):
+class PermissionDeniedError(BowlError):
     pass
 
 
-class SessionExpiredError(OwlError):
+class SessionExpiredError(BowlError):
     pass
 
 
-class SessionRevokedError(OwlError):
+class SessionRevokedError(BowlError):
     pass
 
 
-class StaleElementError(OwlError):
+class StaleElementError(BowlError):
     pass
 
 
-class ElementNotFoundError(OwlError):
+class ElementNotFoundError(BowlError):
     pass
 
 
-class ElementNotInteractableError(OwlError):
+class ElementNotInteractableError(BowlError):
     pass
 
 
-class OperationBusyError(OwlError):
+class OperationBusyError(BowlError):
     pass
 
 
-class OperationCancelledError(OwlError):
+class OperationCancelledError(BowlError):
     pass
 
 
-class OperationTimeoutError(OwlError):
+class OperationTimeoutError(BowlError):
     pass
 
 
-class RateLimitError(OwlError):
+class RateLimitError(BowlError):
     pass
 
 
@@ -108,12 +108,12 @@ _CLASSES = {
     "RATE_LIMITED": RateLimitError,
     "INVALID_RESPONSE": InvalidResponseError,
     "UNSUPPORTED_METHOD": UnsupportedMethodError,
-    "CONNECTION_CLOSED": OwlConnectionError,
-    "ENDPOINT_INVALID": OwlConnectionError,
-    "SESSION_DISCONNECTED": OwlConnectionError,
-    "BROWSER_UNAVAILABLE": OwlConnectionError,
+    "CONNECTION_CLOSED": BowlConnectionError,
+    "ENDPOINT_INVALID": BowlConnectionError,
+    "SESSION_DISCONNECTED": BowlConnectionError,
+    "BROWSER_UNAVAILABLE": BowlConnectionError,
 }
 
 
-def error(code: str, request_id: str | None = None, uncertain: bool = False) -> OwlError:
+def error(code: str, request_id: str | None = None, uncertain: bool = False) -> BowlError:
     return _CLASSES.get(code, ProtocolError)(code, request_id, uncertain=uncertain)

@@ -1,10 +1,10 @@
-"""0xOwl SDK — experimental Linux local automation."""
+"""Bowl SDK — experimental Linux local automation."""
 
 from .browser import Browser, Page, Element, Scan
 from .client import Operation
 from .errors import (
-    OwlError,
-    OwlConnectionError,
+    BowlError,
+    BowlConnectionError,
     ProtocolError,
     AuthenticationError,
     PermissionDeniedError,
@@ -28,8 +28,8 @@ __all__ = [
     "Element",
     "Scan",
     "Operation",
-    "OwlError",
-    "OwlConnectionError",
+    "BowlError",
+    "BowlConnectionError",
     "ProtocolError",
     "AuthenticationError",
     "PermissionDeniedError",

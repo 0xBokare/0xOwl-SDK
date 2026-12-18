@@ -1,8 +1,8 @@
 {
-  "name": "@0xowl/sdk",
+  "name": "@bowl/sdk",
   "version": "0.0.1",
   "private": true,
-  "description": "Experimental local 0xOwl browser SDK",
+  "description": "Experimental local Bowl browser SDK",
   "type": "module",
   "license": "MIT",
   "author": "0xBokare",

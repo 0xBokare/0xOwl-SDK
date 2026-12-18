@@ -8,8 +8,8 @@ import unittest
 from contextlib import contextmanager
 from pathlib import Path
 
-from oxowl import Browser, OwlError, InvalidResponseError, OperationCancelledError, StaleElementError
-from oxowl.contracts import CONTRACT, METHODS, PARAMS, RESULTS, valid, PIN
+from bowl_sdk import Browser, BowlError, InvalidResponseError, OperationCancelledError, StaleElementError
+from bowl_sdk.contracts import CONTRACT, METHODS, PARAMS, RESULTS, valid, PIN
 
 ROOT = Path(__file__).resolve().parents[3]
 CASE_FILE = ROOT / "tests/fixtures/generated-cases.json"
@@ -71,10 +71,10 @@ class SDKTests(unittest.TestCase):
                     continue
                 with self.subTest(method=method):
                     b.request(method, c["params"])
-            with self.assertRaises(OwlError) as e:
+            with self.assertRaises(BowlError) as e:
                 b.request("browser.eval")
             self.assertEqual(e.exception.code, "UNSUPPORTED_METHOD")
-            with self.assertRaises(OwlError) as e:
+            with self.assertRaises(BowlError) as e:
                 b.request("page.title", {"extra": True})
             self.assertEqual(e.exception.code, "INVALID_REQUEST")
         self.assertTrue(b.closed)
@@ -91,7 +91,7 @@ class SDKTests(unittest.TestCase):
             self.assertEqual(e.ref, p.find_one("Fixture button").ref)
             self.assertEqual(len(p.find_all("duplicate")), 2)
             for name in ("missing", "duplicate"):
-                with self.assertRaises(OwlError):
+                with self.assertRaises(BowlError):
                     p.find_one(name)
             self.assertTrue(e.exists())
             e.info()
@@ -156,12 +156,12 @@ class SDKTests(unittest.TestCase):
             ("error", "CAPABILITY_DENIED"),
         ):
             with self.subTest(scenario=scenario), peer(scenario) as path, connect(path) as b:
-                with self.assertRaises(OwlError) as e:
+                with self.assertRaises(BowlError) as e:
                     b.authorized_tab().title()
                 self.assertEqual(e.exception.code, code)
                 self.assertNotIn("untrusted peer", str(e.exception))
         with peer("drop-write") as path, connect(path) as b:
-            with self.assertRaises(OwlError) as e:
+            with self.assertRaises(BowlError) as e:
                 b.request("element.click", {"ref": "@0123456789abcdef-1"})
             self.assertTrue(e.exception.prior_effects_may_remain)
 
@@ -175,7 +175,7 @@ class SDKTests(unittest.TestCase):
             with self.assertRaises(InvalidResponseError):
                 b.authorized_tab().title()
         with peer("overflow") as path, connect(path) as b:
-            with self.assertRaises(OwlError) as e:
+            with self.assertRaises(BowlError) as e:
                 b.authorized_tab().title()
             self.assertEqual(e.exception.code, "EVENT_OVERFLOW")
             self.assertTrue(b.closed)
@@ -184,7 +184,7 @@ class SDKTests(unittest.TestCase):
         with peer() as path, connect(path) as b:
             for _ in range(CONTRACT["limits"]["requests"] - 3):
                 b.authorized_tab().title()
-            with self.assertRaises(OwlError) as e:
+            with self.assertRaises(BowlError) as e:
                 b.authorized_tab().title()
             self.assertEqual(e.exception.code, "RATE_LIMITED")
 
@@ -193,10 +193,10 @@ class SDKTests(unittest.TestCase):
             with self.assertRaises(InvalidResponseError):
                 connect(path)
         with peer("denied") as path:
-            with self.assertRaises(OwlError) as e:
+            with self.assertRaises(BowlError) as e:
                 connect(path)
             self.assertEqual(e.exception.code, "AUTHENTICATION_FAILED")
-        with self.assertRaises(OwlError):
+        with self.assertRaises(BowlError):
             connect("/tmp/nonexistent-owl-sdk.sock")
 
 

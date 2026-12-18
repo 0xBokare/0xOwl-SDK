@@ -1,7 +1,7 @@
 """Explicit revocation demonstration; read-only."""
 
 import sys
-from oxowl import Browser, OwlError
+from bowl_sdk import Browser, BowlError
 
 with Browser.connect(
     sys.argv[1],
@@ -20,6 +20,6 @@ with Browser.connect(
     try:
         browser.authorized_tab().title()
         raise AssertionError("Revoked access remained")
-    except OwlError as exc:
+    except BowlError as exc:
         assert exc.code == "SESSION_REVOKED"
 print("SDK_REVOCATION_PASS Python", flush=True)
