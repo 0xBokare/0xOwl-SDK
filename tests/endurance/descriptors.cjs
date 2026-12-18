@@ -29,7 +29,15 @@ module.exports = function inventory() {
   const counts = {};
   for (const fd of fs.readdirSync("/proc/self/fd")) {
     try {
-      const name = group(fs.readlinkSync("/proc/self/fd/" + fd));
+      const file = "/proc/self/fd/" + fd;
+      const target = fs.readlinkSync(file);
+      const name = group(target);
+      if (name === "memfd") {
+        const type = ["chromium", "wayland", "shared", "gpu", "mesa", "v8", "mojo", "pulse", "font", "buffer"]
+          .find(part => target.toLowerCase().includes(part)) || "anonymous";
+        const label = type + "-" + fs.statSync(file).size;
+        counts[label] = (counts[label] || 0) + 1;
+      }
       counts[name] = (counts[name] || 0) + 1;
     } catch (e) {
       if (e.code !== "ENOENT") throw e;

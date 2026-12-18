@@ -141,8 +141,17 @@ module.exports = async (ctx) => {
     return row;
   };
   async function browse() {
+    await roundTrip();
+    await themes();
+  }
+  async function roundTrip(variant = "full") {
     await focus();
     const next = await command("tab new");
+    if (variant === "blank") {
+      await command("tab switch " + initial);
+      await command("tab close " + next);
+      return;
+    }
     await command("open " + origin + "/transient");
     const tab = await until(
       () =>
@@ -151,26 +160,34 @@ module.exports = async (ctx) => {
           .find((c) => c.getURL() === origin + "/transient" && !c.isLoading()),
       "new tab",
     );
-    await tab.loadURL(origin + "/second");
-    async function navigate(trigger, url) {
-      const done = once(tab, "did-finish-load", {
-        signal: AbortSignal.timeout(15000),
-      });
-      trigger();
-      await done;
-      assert.equal(tab.getURL(), origin + url);
+    if (variant !== "single") {
+      await tab.loadURL(origin + "/second");
+      async function navigate(trigger, url) {
+        const done = once(tab, "did-finish-load", {
+          signal: AbortSignal.timeout(15000),
+        });
+        trigger();
+        await done;
+        assert.equal(tab.getURL(), origin + url);
+      }
+      await navigate(() => tab.reload(), "/second");
+      add("reloads");
+      await navigate(() => tab.navigationHistory.goBack(), "/transient");
+      add("back");
+      await navigate(() => tab.navigationHistory.goForward(), "/second");
+      add("forward");
     }
-    await navigate(() => tab.reload(), "/second");
-    add("reloads");
-    await navigate(() => tab.navigationHistory.goBack(), "/transient");
-    add("back");
-    await navigate(() => tab.navigationHistory.goForward(), "/second");
-    add("forward");
+    if (variant === "painted") {
+      const image = await tab.capturePage();
+      assert(!image.isEmpty());
+    }
     await focus();
     await command("tab switch " + initial);
     await command("tab close " + next);
     await until(() => tab.isDestroyed(), "tab released");
     add("tabRoundTrips");
+  }
+  async function themes() {
     await layout({ action: "mode", kind: "workspace", mode: "hidden" });
     await until(
       () => ui('!document.querySelector(".settings-workspace")'),
@@ -499,6 +516,10 @@ module.exports = async (ctx) => {
         console.log("FD_PROBE",JSON.stringify(data.probes.at(-1)));
         save();
       };
+      await probe("theme only",themes,40);
+      for (const variant of ["blank","single","full","painted"]) {
+        await probe(variant,()=>roundTrip(variant),60);
+      }
       await probe("tab and theme",browse,80);
       await probe("guest document",i=>guest.loadURL(origin+"/probe-"+(i%6)),400);
       await probe("revocation",permission,12);
