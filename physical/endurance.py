@@ -10,6 +10,21 @@ import time
 
 
 def sample(pid):
+    # Some procfs implementations omit task/*/children. Read only PID pairs
+    # for our UID and aggregate resident pages only for launcher descendants.
+    children = {}
+    try:
+        pairs = subprocess.check_output(
+            ["ps", "-u", str(os.geteuid()), "-o", "pid=,ppid="],
+            timeout=3,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        for line in pairs.splitlines():
+            child, parent = map(int, line.split())
+            children.setdefault(parent, []).append(child)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return dict(processes=0, rssMiB=0, inaccessible=1)
     todo = [pid]
     seen = set()
     rss = 0
@@ -24,11 +39,7 @@ def sample(pid):
             rss += int((base / "statm").read_text().split()[1]) * os.sysconf(
                 "SC_PAGE_SIZE"
             )
-            for thread in (base / "task").iterdir():
-                try:
-                    todo.extend(map(int, (thread / "children").read_text().split()))
-                except FileNotFoundError:
-                    continue
+            todo.extend(children.get(current, ()))
         except (FileNotFoundError, ProcessLookupError):
             continue
         except PermissionError:
@@ -95,6 +106,7 @@ def run():
         else "PASS"
         if samples
         and samples[-1]["seconds"] >= target + 60
+        and all(r["processes"] > 1 for r in samples if r["seconds"] >= 5)
         and not any(r["inaccessible"] for r in samples)
         else "SKIP"
     )

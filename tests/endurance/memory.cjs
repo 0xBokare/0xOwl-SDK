@@ -77,6 +77,18 @@ module.exports = async (ctx) => {
     await layout({ action: "mode", kind: "terminal", mode: value });
   };
   const initial = (await call("getState")).active;
+  // Delta per role, independent of other calls to Electron getAppMetrics.
+  const ticks = Number(execFileSync("getconf", ["CLK_TCK"]));
+  const previous = new Map();
+  function intervalCPU(role, pid) {
+    const now = performance.now();
+    const stat = fs.readFileSync("/proc/" + pid + "/stat", "utf8").split(") ").at(-1).split(" ");
+    const used = Number(stat[11]) + Number(stat[12]);
+    const last = previous.get(role);
+    previous.set(role, { pid, used, now });
+    if (!last || pid !== last.pid || now - last.now < 250) return null;
+    return Number((100000 * (used - last.used) / ticks / (now - last.now)).toFixed(2));
+  }
   const samples = async (phase) => {
     const all = processes(),
       s = await status();
@@ -87,6 +99,11 @@ module.exports = async (ctx) => {
     );
     const row = {
       phase,
+      intervalCPU: {
+        main: intervalCPU("main", process.pid),
+        shell: intervalCPU("shell", wc.getOSProcessId()),
+        guest: intervalCPU("guest", guest.getOSProcessId()),
+      },
       ms: elapsed(),
       mainKiB: Math.round(process.memoryUsage().rss / 1024),
       mainHeap: process.memoryUsage().heapUsed,

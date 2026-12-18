@@ -52,7 +52,7 @@ Stop the server with Ctrl+C, revoke clients, disable Automation Server and exit 
 
 ## Optional 8 GB observation
 
-From the verified kit root run `python3 endurance.py --minutes 30` instead of start.sh. For an extracted run use `python3 endurance.py --minutes 60 --extract`. Add `--display x11` or `--display wayland` in a matching desktop session. These commands need no extra packages or privileges. Keep the launching terminal open.
+From the verified kit root run `python3 endurance.py --minutes 30` instead of start.sh. For an extracted run use `python3 endurance.py --minutes 60 --extract`. Add `--display x11` or `--display wayland` in a matching desktop session. The observer uses the standard Linux ps command from procps and needs no extra privileges. Keep the launching terminal open.
 
 Repeat the same sequence in each of three equal windows. Use the demo, create and close tabs, reload and traverse history. Switch themes in Settings. Check that the icon and preference remain correct across tabs. Open the disposable project and an editor file. Try Bash and available Zsh and Fish profiles, split and detach the terminal and run `seq 1 6000`. Run the paired examples above with fresh approval. Check denial, recovery and revocation. Record any differences between windows manually.
 
