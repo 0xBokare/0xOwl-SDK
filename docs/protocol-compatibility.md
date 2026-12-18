@@ -3,7 +3,7 @@
 | Component | Pin |
 |---|---|
 | Browser | Bowl 0.0.1 |
-| Browser revision | c5651033f1be4010ae30f03688a40903a5a66e04 |
+| Browser revision | c3b94da0b062da4d1e5eb7f0244750b101290a78 |
 | Protocol | 1 experimental |
 | Schema SHA-256 | edd26a5d6e588577fc94b155cc1d271633fc2cd6d9fbbf7c867987e4ae5c0eb7 |
 | Historical pre-Bowl browser artifact SHA-256 | bb614bf5a701a6fdea99b4c2a81c5191dda51c9e1cd1bb8184fda34f5e0f9f7e |

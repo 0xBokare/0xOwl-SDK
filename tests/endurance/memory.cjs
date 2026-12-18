@@ -543,6 +543,14 @@ module.exports = async (ctx) => {
         await settings();
       },18);
       await probe("installed",()=>exercise("probe"),2);
+      const regionCount = () => inventory()["shared-2097152"] || 0;
+      await until(
+        () => regionCount() <= (data.final.descriptorClasses["shared-2097152"] || 0),
+        "rapid-close shared regions released",
+      );
+      data.probeRecovery = inventory();
+      assert(fs.readdirSync("/proc/self/fd").length <= data.warm.mainFD + 12,
+        "descriptor growth after concentrated controls");
     }
     data.outcome = "completed";
     console.log(
