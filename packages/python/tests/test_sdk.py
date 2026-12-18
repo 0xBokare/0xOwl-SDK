@@ -132,8 +132,43 @@ class SDKTests(unittest.TestCase):
                 op.result()
             self.assertEqual(b.next_event()["event"], "operation.cancelled")
 
+    def test_event_order_and_terminal_pending_request(self):
+        with peer("load-end") as path, connect(path) as b:
+            b.subscribe()
+            with self.assertRaises(BowlError) as caught:
+                b.authorized_tab().title()
+            self.assertEqual(caught.exception.code, "DOCUMENT_CHANGED")
+            self.assertTrue(b.closed)
+            events = [b.next_event(0) for _ in range(4)]
+            self.assertEqual([e["sequence"] for e in events], [1, 2, 3, 4])
+            self.assertEqual(
+                [e["event"] for e in events],
+                ["page.loaded", "page.navigationStarted", "page.documentChanged", "session.ended"],
+            )
+            self.assertIsNone(b.next_event(0))
+
+    def test_invalid_caps_cleanup(self):
+        import threading
+
+        def readers():
+            return {t.ident for t in threading.enumerate() if t.name == "bowl_sdk-receiver"}
+
+        before = readers()
+        with peer() as path:
+            with self.assertRaises(BowlError) as caught:
+                Browser.connect(
+                    path,
+                    "fixture-instance",
+                    capabilities=[],
+                    credential_provider=lambda: self.fail("unexpected credential prompt"),
+                )
+            self.assertEqual(caught.exception.code, "INVALID_REQUEST")
+            self.assertEqual(readers(), before)
+
     def test_bad_peers(self):
         for name in (
+            "duplicate-sequence",
+            "partial-eof",
             "invalid-json",
             "invalid-utf8",
             "oversized",

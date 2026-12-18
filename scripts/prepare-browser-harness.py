@@ -61,7 +61,7 @@ src = replace_once(
   const sdkRoot=process.env.OWL_SDK_PROJECT,project=path.join(sdkRoot,'external');
   for(const [label,exe,file,marker] of [['Python',path.join(project,'.venv/bin/python'),'fixture.py','PYTHON'],['Node','node','fixture.mjs','NODE'],['TypeScript','node','typed.mjs','TYPESCRIPT']]){
    const pair=await issue(),script=path.join(project,file);let out='';
-   const child=spawn('script',['-qefc',[exe,script,pair.socketPath,pair.instance,'--fixture'].map(JSON.stringify).join(' '),'/dev/null'],{cwd:project,stdio:['pipe','pipe','pipe']});
+   const child=spawn('script',['-qefc',[exe,script,pair.socketPath,pair.instance,...(label==='Python'?['--records','alpha1','alpha2']:['--fixture'])].map(JSON.stringify).join(' '),'/dev/null'],{cwd:project,stdio:['pipe','pipe','pipe']});
    child.stdout.on('data',x=>out+=x);child.stderr.on('data',x=>out+=x);
    const done=new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});done.catch(()=>{});
    try{await until(()=>out.includes('One-use pairing code (hidden):'),'external private prompt');child.stdin.write(pair.code+'\\n');const d=dialog('allow','external-'+label.toLowerCase());await approvePending();await d;for(let i=1;i<4;i++)await dialog('allow');

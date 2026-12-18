@@ -1,9 +1,9 @@
 name: SDK quality and dependency audit
 on:
   push:
-    branches: [phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
+    branches: [phase-14.3/sdk-qualification, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
   pull_request:
-    branches: [main, phase-14/sdk-foundation]
+    branches: [main, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
 permissions:
   contents: read
 jobs:
