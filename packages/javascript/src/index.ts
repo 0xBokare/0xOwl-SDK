@@ -1,6 +1,8 @@
 export {
   Browser,
   Page,
+  Locator,
+  type LocatorOptions,
   Element,
   type Scan,
   type ElementInfo,

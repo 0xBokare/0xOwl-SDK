@@ -47,6 +47,8 @@ def main():
             raise RuntimeError("Controlled fixture required")
         print("PYTHON_TITLE", page.title(), flush=True)
         browser.subscribe()
+        assert browser.workflow_support()["version"] == 2
+        assert page.locator("Search fixture", "textbox").count() == 1
         scan = page.scan()
         print("PYTHON_DISCOVERY", len(scan.elements), flush=True)
         field = page.find_one("Search fixture", "textbox")

@@ -41,6 +41,12 @@ try {
     throw Error("Controlled fixture required");
   console.log(prefix + "_TITLE", await page.title());
   await browser.subscribe();
+  const query = page.locator("Search fixture", { role: "textbox" });
+  if (
+    (await browser.workflowSupport()).version !== 2 ||
+    (await query.count()) !== 1
+  )
+    throw Error("Expected one reviewed fixture field");
   const scan = await page.scan();
   console.log(prefix + "_DISCOVERY", scan.elements.length);
   const field = await page.findOne("Search fixture", "textbox"),

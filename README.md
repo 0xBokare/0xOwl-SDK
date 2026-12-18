@@ -90,3 +90,7 @@ This is not Playwright or Selenium compatibility. Load events are scoped to live
 Install locked dependencies, verify generated contract, run tests and package checks. The browser repository is the only authoritative protocol source. See CONTRIBUTING.md and SECURITY.md. No CI publication credentials or publish jobs.
 
 MIT © 2026 0xBokare.
+
+## Reviewed program preview
+
+Read the [Phase 15 API and sample guide](docs/phase15-acceptance.md) for typed locator queries and optional reviewed programs on the pinned browser.

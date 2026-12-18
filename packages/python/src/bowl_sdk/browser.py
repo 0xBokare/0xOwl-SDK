@@ -56,6 +56,27 @@ class Browser:
     def start(self, method: str, params: dict[str, Any] | None = None) -> Operation:
         return self._client.start(method, params)
 
+    def workflow_support(self) -> dict[str, int]:
+        return self.request("workflow.support")
+
+    def validate_workflow(self, workflow_id: str) -> dict[str, int]:
+        if self.workflow_support()["version"] != 2:
+            raise error("UNSUPPORTED_METHOD")
+        return self.request("workflow.validate", {"workflowId": workflow_id})
+
+    def run_workflow(self, workflow_id: str) -> Operation:
+        self.validate_workflow(workflow_id)
+        return self.start("workflow.run", {"workflowId": workflow_id})
+
+    def workflow_status(self, operation: Operation) -> dict[str, Any]:
+        return self.request("workflow.status", {"id": operation.id})
+
+    def pause_workflow(self, operation: Operation) -> dict[str, Any]:
+        return self.request("workflow.pause", {"id": operation.id})
+
+    def resume_workflow(self, operation: Operation) -> dict[str, Any]:
+        return self.request("workflow.resume", {"id": operation.id})
+
     def protocol_info(self) -> dict[str, Any]:
         return self.request("protocol.info")
 
@@ -130,6 +151,17 @@ class Page:
             Element(self, e)
             for e in self._req("element.list", {"offset": offset, "limit": limit})["elements"]
         )
+
+    def locator(
+        self,
+        name: str,
+        role: str | None = None,
+        *,
+        partial: bool = False,
+        ignore_case: bool = False,
+        enabled: bool | None = None,
+    ) -> Locator:
+        return Locator(self, name, role, partial, ignore_case, enabled)
 
     def find_all(self, name: str, role: str | None = None) -> tuple[Element, ...]:
         params = {"name": name}
@@ -258,3 +290,47 @@ class Element:
 
     def wait_enabled(self, timeout_ms: int = 3000) -> ElementWaitResult:
         return self._req("wait.enabled", timeoutMs=timeout_ms)
+
+
+@dataclass(frozen=True)
+class Locator:
+    """A live query over the next complete, authorized scan."""
+
+    page: Page
+    name: str
+    role: str | None = None
+    partial: bool = False
+    ignore_case: bool = False
+    enabled: bool | None = None
+
+    def preview(self) -> tuple[Element, ...]:
+        if not isinstance(self.name, str) or not 1 <= len(self.name) <= 200:
+            raise error("INVALID_REQUEST")
+        scan = self.page.scan(100)
+        if scan.possibly_truncated:
+            raise error("RATE_LIMITED")
+
+        def matches(item: Element) -> bool:
+            if self.role is not None and self.role != item.role:
+                return False
+            if self.enabled is not None and item.enabled != self.enabled:
+                return False
+            name, query = item.name, self.name
+            if self.ignore_case:
+                name, query = name.lower(), query.lower()
+            return query in name if self.partial else query == name
+
+        return tuple(item for item in scan.elements if matches(item))
+
+    def count(self) -> int:
+        return len(self.preview())
+
+    def one(self, index: int | None = None) -> Element:
+        rows = self.preview()
+        if index is None and len(rows) > 1:
+            raise error("AMBIGUOUS_ELEMENT")
+        if index is None:
+            index = 0
+        if type(index) is not int or not 0 <= index < len(rows):
+            raise error("ELEMENT_NOT_FOUND")
+        return rows[index]

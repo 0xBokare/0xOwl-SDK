@@ -20,6 +20,9 @@ const CONTROL = new Set([
   "session.capabilities",
   "session.disconnect",
   "request.cancel",
+  "workflow.status",
+  "workflow.pause",
+  "workflow.resume",
   "events.subscribe",
   "events.unsubscribe",
 ]);
@@ -457,7 +460,11 @@ export class Client {
   ): Operation<M> {
     if (options.signal?.aborted) throw error("OPERATION_CANCELLED");
     if (!Object.hasOwn(METHODS, method)) throw error("UNSUPPORTED_METHOD");
-    const { id, result } = this.exchange(method, params, 40000);
+    const { id, result } = this.exchange(
+      method,
+      params,
+      method === "workflow.run" ? 125000 : 40000,
+    );
     const operation = new Operation<M>(id, result, this);
     if (options.signal) {
       const signal = options.signal,

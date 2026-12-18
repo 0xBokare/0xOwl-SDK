@@ -28,6 +28,9 @@ CONTROL = frozenset(
         "session.capabilities",
         "session.disconnect",
         "request.cancel",
+        "workflow.status",
+        "workflow.pause",
+        "workflow.resume",
         "events.subscribe",
         "events.unsubscribe",
     )
@@ -402,7 +405,7 @@ class Client:
     def start(self, method: str, params: dict[str, Any] | None = None) -> Operation:
         if method not in METHODS:
             raise error("UNSUPPORTED_METHOD")
-        return self._start(method, {} if params is None else params, 40)
+        return self._start(method, {} if params is None else params, 125 if method == "workflow.run" else 40)
 
     def request(self, method: str, params: dict[str, Any] | None = None) -> Any:
         return self.start(method, params).result()

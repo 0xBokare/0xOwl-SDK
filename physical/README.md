@@ -59,3 +59,17 @@ Repeat the same sequence in each of three equal windows. Use the demo, create an
 After the third window close the extra tabs, project and terminal sessions, disable automation and leave the browser idle for at least 60 seconds. Wait for the observation-finished prompt before exiting normally. Verify in the desktop process monitor that the test processes have gone. Do not change OS security settings on startup failure.
 
 The local observer totals descendant RSS every five seconds, including terminal children. Shared pages may be counted more than once. Window four is idle recovery. A PASS covers sampling duration and launcher exit only. An early exit or incomplete visibility can yield SKIP. Both tools write local JSON and text reports without collecting command lines or profile data. No data leaves the device automatically. Save only reviewed reports before deleting the test directory.
+
+## Phase 15 · Saved programs
+
+Reload the local page to start with an empty table. In Workflows import reviewed-records.json from the kit. Inspect the two synthetic records. In Bowl Console run `workflow list` and copy its saved ID. In System Terminal Bash, in the project directory from above, run one client at a time. Use a fresh code for each client and reload the page between them.
+
+```bash
+read -r -p 'Saved workflow UUID: ' workflow
+.venv/bin/python program.py "$socket" "$instance" "$workflow"
+node program.mjs "$socket" "$instance" "$workflow"
+```
+
+Check the native plan and each field or submit request. Expect two rows and python-program.json or node-program.json. Run once with a breakpoint before the loop, observe the paused status and resume or stop from Operations. On denial or timeout inspect the table and reload before retrying. New documents require fresh pairing. A program reserves the entire session mutation quota. Never grant a session on an unrelated page.
+
+Expand Additional locator exercises. Test duplicate buttons with an explicit parent, click Load sample and wait for Delayed record. Click the new button to remove it. The shadow sample is in an open root. Submit an empty value to check validation. Fresh document ends the current session.
