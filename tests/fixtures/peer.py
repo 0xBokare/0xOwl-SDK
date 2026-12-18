@@ -101,7 +101,18 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
                     event("session.ended", {"reason": "SESSION_DISCONNECTED"})
                     break
                 elif m == "page.title" and scenario != "normal":
-                    if scenario == "invalid-json":
+                    if scenario == "load-end":
+                        event("page.loaded", {})
+                        event("page.navigationStarted", {})
+                        event("page.documentChanged", {})
+                        event("session.ended", {"reason": "DOCUMENT_CHANGED"})
+                    elif scenario == "duplicate-sequence":
+                        event("page.loaded", {})
+                        sequence -= 1
+                        event("page.loaded", {})
+                    elif scenario == "partial-eof":
+                        conn.sendall(b'{"version":1')
+                    elif scenario == "invalid-json":
                         conn.sendall(b"{broken}\n")
                     elif scenario == "invalid-utf8":
                         conn.sendall(b"\xc3\x28\n")

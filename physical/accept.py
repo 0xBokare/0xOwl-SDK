@@ -1,0 +1,106 @@
+"""Offline checks and operator attestations. Never inspect profiles or command lines."""
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
+os.chdir(root)
+parser = argparse.ArgumentParser()
+parser.add_argument("--manual", action="store_true")
+args = parser.parse_args()
+rows = []
+
+
+def check(label, result, source="probe"):
+    status = {None: "SKIP", True: "PASS", False: "FAIL"}[result]
+    print(status, label)
+    rows.append(dict(test=label, status=status, source=source))
+
+
+def probe(command):
+    if not shutil.which(command[0]):
+        return False
+    try:
+        return subprocess.run(command, timeout=10, capture_output=True).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def integrity():
+    try:
+        entries = (root / "SHA256SUMS").read_text().splitlines()
+        for line in entries:
+            digest, name = line.split("  ", 1)
+            path = (root / name).resolve()
+            if (
+                not path.is_relative_to(root)
+                or hashlib.sha256(path.read_bytes()).hexdigest() != digest
+            ):
+                return False
+        return bool(entries)
+    except (OSError, ValueError):
+        return False
+
+
+check("Bundle integrity", integrity())
+check("Linux x64", sys.platform == "linux" and platform.machine() == "x86_64")
+check("Unprivileged account", os.geteuid() != 0)
+check("Python 3.10+", sys.version_info >= (3, 10))
+check(
+    "Node 22+",
+    probe(
+        [
+            "node",
+            "-e",
+            "process.exit(Number(process.versions.node.split('.')[0])>=22?0:1)",
+        ]
+    ),
+)
+check("npm", probe(["npm", "--version"]))
+check(
+    "FUSE device accessible",
+    True if os.access("/dev/fuse", os.R_OK | os.W_OK) else None,
+)
+for variable in ("DISPLAY", "WAYLAND_DISPLAY"):
+    check(variable + " set", True if os.environ.get(variable) else None)
+for program in ("xdotool", "wmctrl", "scrot", "xclip"):
+    check("Optional " + program, True if shutil.which(program) else None)
+if args.manual:
+    for item in (
+        "Native AppImage opens with isolated profile",
+        "Extracted application opens with sandbox",
+        "X11 window and launcher icons",
+        "Wayland window and launcher icons",
+        "Both themes, clipboard, back and forward",
+        "Bash, split sessions, Python and Node interpreters, detach and return focus",
+        "Disposable project, trust prompt, edit and save",
+        "Keyboard pairing, accessible approval labels, Escape and focus return",
+        "Python sample results and cancellation",
+        "Node sample results and cancellation",
+        "Deny one action and verify no new row",
+        "Revoke live session and reject old authorization",
+        "Memory settles after repeated tests and all test processes exit",
+    ):
+        answer = ""
+        while answer not in ("p", "f", "s"):
+            answer = input(item + " [p/f/s] ").strip().lower()
+        check(item, {"p": True, "f": False, "s": None}[answer], "operator")
+metrics = dict(
+    cpuCount=os.cpu_count(),
+    ramMiB=os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") // 2**20,
+    freeGiB=shutil.disk_usage(root).free // 2**30,
+)
+with tempfile.NamedTemporaryFile(
+    mode="w", dir=root, prefix="acceptance-", suffix=".json", delete=False
+) as report:
+    json.dump(dict(hardware=metrics, checks=rows), report, indent=2)
+    print(Path(report.name).name)
+sys.exit(int(any(row["status"] == "FAIL" for row in rows)))

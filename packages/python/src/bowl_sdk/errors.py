@@ -12,13 +12,13 @@ class BowlError(Exception):
             ERROR_CODES.get(
                 code,
                 {
-                    "CONNECTION_CLOSED": "Local connection closed",
-                    "CLIENT_TIMEOUT": "Client deadline reached",
+                    "CONNECTION_CLOSED": "Local connection closed. Check the tab and pair again.",
+                    "CLIENT_TIMEOUT": "Client deadline reached. Check prior effects before retrying.",
                     "INVALID_RESPONSE": "Invalid protocol response",
                     "INCOMPATIBLE_BROWSER": "Browser compatibility check failed",
-                    "ENDPOINT_INVALID": "Unsafe or unavailable local socket",
+                    "ENDPOINT_INVALID": "Unsafe or unavailable socket. Enable the server and copy fresh details.",
                     "AMBIGUOUS_ELEMENT": "Multiple cached matches",
-                    "EVENT_OVERFLOW": "Client event queue overflow",
+                    "EVENT_OVERFLOW": "Event queue full. Drain events promptly in a new session.",
                     "CLIENT_BUSY": "Client request limit reached",
                 }.get(code, "SDK operation failed"),
             )

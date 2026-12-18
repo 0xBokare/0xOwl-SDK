@@ -74,7 +74,7 @@ def endpoint_identity(path: str) -> tuple[int, int, int, int]:
         ):
             raise ValueError()
         return d.st_dev, d.st_ino, s.st_dev, s.st_ino
-    except (OSError, ValueError):
+    except (OSError, ValueError, TypeError):
         raise error("ENDPOINT_INVALID") from None
 
 
@@ -121,14 +121,20 @@ class Operation:
 class Client:
     def __init__(self, path: str, instance: str):
         identity = endpoint_identity(path)
-        self._socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            self._socket = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        except OSError:
+            raise error("CONNECTION_CLOSED") from None
         try:
             self._socket.settimeout(5)
             self._socket.connect(path)
             if endpoint_identity(path) != identity:
                 raise error("ENDPOINT_INVALID")
             self._socket.settimeout(0.2)
-        except (OSError, BowlError):
+        except BowlError:
+            self._socket.close()
+            raise
+        except OSError:
             self._socket.close()
             raise error("CONNECTION_CLOSED") from None
         self.instance = instance
@@ -333,10 +339,14 @@ class Client:
         return Operation(self, request_id, p)
 
     def authenticate(self, provider: Callable[[], str], label: str, capabilities: Sequence[str]) -> None:
-        caps = list(capabilities)
-        if not caps or len(set(caps)) != len(caps) or any(c not in CAPABILITIES for c in caps):
-            raise error("INVALID_REQUEST")
         try:
+            caps = list(capabilities)
+            if (
+                not caps
+                or any(not isinstance(c, str) or c not in CAPABILITIES for c in caps)
+                or len(set(caps)) != len(caps)
+            ):
+                raise error("INVALID_REQUEST")
             try:
                 pair = provider()
             except Exception:

@@ -34,3 +34,32 @@ await stage('installed-sdk-navigation', async () => {
     }
   }
 });
+
+await stage('close-during-delayed-navigation', async () => {
+  await focus();
+  await command('tab new');
+  await command('open '+origin+'/closing');
+  const closing=await until(()=>webContents.getAllWebContents().find(c=>c.getURL()===origin+'/closing'&&!c.isLoading()),'closing fixture');
+  const client=await connect(['metadata','events']);
+  await client.request('events.subscribe');
+  const {tabId}=await client.request('tab.info');
+  const prior=held.response;
+  const loading=closing.loadURL(origin+'/held');
+  loading.catch(()=>{});
+  try {
+    await until(()=>held.response&&held.response!==prior,'navigation held before tab closure');
+    await until(()=>client.closed,'session ended during held load');
+    await focus();
+    await command('tab close '+tabId);
+    await until(()=>closing.isDestroyed(),'closing guest destroyed');
+    await assert.rejects(loading);
+    await assert.rejects(client.request('page.title'));
+    assert.equal(client.events.at(-1).event,'session.ended');
+    assert(!client.events.some(e=>e.event==='page.loaded'));
+    await focus();
+    await command('open '+origin+'/');
+    await until(()=>guest.getURL()===origin+'/'&&!guest.isLoading(),'original guest restored');
+  } finally {
+    if(held.response!==prior)held.response?.end();
+  }
+});

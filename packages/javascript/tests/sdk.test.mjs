@@ -116,6 +116,8 @@ test("explicit cancellation and AbortSignal", async () =>
   }));
 test("malformed peers fail closed", async () => {
   for (const s of [
+    "duplicate-sequence",
+    "partial-eof",
     "invalid-json",
     "invalid-utf8",
     "oversized",
@@ -261,6 +263,31 @@ test("request quota is not renewed automatically", async () =>
       for (let i = 0; i < CONTRACT.limits.requests - 3; i++)
         await b.authorizedTab().title();
       await assert.rejects(b.authorizedTab().title(), { code: "RATE_LIMITED" });
+    } finally {
+      await b.disconnect();
+    }
+  }));
+
+test("ordered load and terminal event settle an outstanding call", async () =>
+  peer("load-end", async (path) => {
+    const b = await connect(path);
+    try {
+      await b.subscribe();
+      await assert.rejects(b.authorizedTab().title(), {
+        code: "DOCUMENT_CHANGED",
+      });
+      assert(b.closed);
+      for (const [index, name] of [
+        "page.loaded",
+        "page.navigationStarted",
+        "page.documentChanged",
+        "session.ended",
+      ].entries()) {
+        const e = await b.nextEvent(0);
+        assert.equal(e.sequence, index + 1);
+        assert.equal(e.event, name);
+      }
+      assert.equal(await b.nextEvent(0), null);
     } finally {
       await b.disconnect();
     }

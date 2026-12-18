@@ -48,6 +48,7 @@ try {
     await button.click();
     await page.waitForText("Result " + value);
   }
+  if (!(await page.extractLinks()).length) throw Error("Missing fixture links");
   const tables = await page.extractTables(),
     processed = [
       ...new Set(

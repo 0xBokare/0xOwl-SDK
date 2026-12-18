@@ -19,6 +19,17 @@ def main():
     started = time.perf_counter()
     cpu = time.process_time()
     socket_path, instance = sys.argv[1:3]
+    records = ["one", "two"]
+    if len(sys.argv) > 3 and sys.argv[3] == "--records":
+        records = sys.argv[4:]
+        if (
+            not 1 <= len(records) <= 5
+            or len(set(records)) != len(records)
+            or not all(v.isascii() and v.isalnum() and len(v) <= 24 for v in records)
+        ):
+            raise SystemExit(
+                "Supply 1 to 5 distinct alphanumeric sample values up to 24 characters each"
+            )
     provider = None if sys.stdin.isatty() else pipe_code
     with Browser.connect(
         socket_path,
@@ -40,10 +51,11 @@ def main():
         print("PYTHON_DISCOVERY", len(scan.elements), flush=True)
         field = page.find_one("Search fixture", "textbox")
         button = page.find_one("Run fixture", "button")
-        for value in ("one", "two"):
+        for value in records:
             field.fill(value)
             button.click()
             page.wait_for_text("Result " + value)
+        assert page.extract_links()
         tables = page.extract_tables()
         processed = list(
             dict.fromkeys(
@@ -53,7 +65,7 @@ def main():
                 if len(row) >= 2 and row[1] == "Processed"
             )
         )
-        assert "two" in processed
+        assert all(v in processed for v in records)
         print("PYTHON_TABLE", json.dumps(tables), flush=True)
         print("PYTHON_PROCESSED", json.dumps(processed), flush=True)
         out = Path(__file__).with_name("python-output.json")
@@ -89,7 +101,7 @@ def main():
             samples.append((time.perf_counter() - before) * 1000)
             time.sleep(0.12)
         assert len(browser.authorized_tabs()) == 1
-        assert "Result two" in page.extract_text()
+        assert "Result " + records[-1] in page.extract_text()
         try:
             page.wait_for_text("sdk-absent-fixture-marker", timeout_ms=250)
             raise AssertionError("Missing text did not time out")

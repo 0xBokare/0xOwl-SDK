@@ -6,7 +6,7 @@ Official independent Python and Node.js client libraries for the **experimental*
 
 [Browser repository](https://github.com/0xBokare/zero-brouser) · [Phase 14 foundation](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
 
-[Phase 14.2 qualification](docs/phase14.2-acceptance.md)
+[Phase 14.2 qualification](docs/phase14.2-acceptance.md) · [Phase 14.3](docs/phase14.3-acceptance.md) · [Kali kit](physical/README.md) · [Event and error handling](docs/event-lifecycle.md)
 
 ## Status
 
@@ -83,7 +83,7 @@ Read [API reference](docs/api.md), [authentication and security](docs/security.m
 
 Only an explicitly approved normal tab/document/origin is accessible. URL means origin, not full URL. Cached find/list are not live selectors. A new scan can invalidate references, including from another client. Click dispatch is not business success. Cancellation is not rollback. Navigation can end the session. No automatic reconnect or retry, private tabs, arbitrary evaluation, raw CDP, generic IPC, remote shell, filesystem endpoint or cross-origin bypass.
 
-This is not Playwright or Selenium compatibility. Conditional page.loaded delivery, long native workloads, physical Kali, independent security/accessibility and public release gates remain separate. No public package or browser release authorized.
+This is not Playwright or Selenium compatibility. Load events are scoped to live documents. Physical Kali, independent security/accessibility and public release gates remain separate. No public package or browser release authorized.
 
 ## Development
 
