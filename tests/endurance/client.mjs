@@ -31,7 +31,9 @@ for await (const line of createInterface({ input: process.stdin })) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         assert.equal(await page.title(), "Bowl protocol fixture");
       }
-      console.log(JSON.stringify({ reads, seconds: (performance.now() - began) / 1000 }));
+      console.log(
+        JSON.stringify({ reads, seconds: (performance.now() - began) / 1000 }),
+      );
     }
     if (p.form) {
       await b.subscribe();
@@ -68,6 +70,7 @@ for await (const line of createInterface({ input: process.stdin })) {
         5,
       );
     }
+    if (p.form) assert((await page.extractText()).includes("Result sample4"));
     const result = await page.navigate(p.origin + p.path);
     assert(result.dispatched && result.authorizationEnds);
   } finally {

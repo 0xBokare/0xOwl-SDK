@@ -184,8 +184,14 @@ module.exports = async ({
         const { reads, seconds } = JSON.parse(summary);
         assert.equal(reads, 100);
         assert(seconds >= 99 && seconds < 170);
-        stats.sustained = { language: index ? "node" : "python", reads, seconds };
-        response = once(child.lines, "line", { signal: AbortSignal.timeout(60000) });
+        stats.sustained = {
+          language: index ? "node" : "python",
+          reads,
+          seconds,
+        };
+        response = once(child.lines, "line", {
+          signal: AbortSignal.timeout(60000),
+        });
         response.catch(() => {});
       }
       // Every write traverses the real browser confirmation on this disposable X display.
@@ -266,6 +272,7 @@ module.exports = async ({
       "ENDURANCE_COMPLETE",
       JSON.stringify({ ...stats, samples: undefined, scanMs: undefined }),
     );
+    return stats;
   } catch (error) {
     stats.failedCycles++;
     throw error;

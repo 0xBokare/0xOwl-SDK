@@ -72,6 +72,7 @@ for line in sys.stdin:
                 )
                 == 5
             )
+            assert "Result sample4" in page.extract_text()
         result = page.navigate(p["origin"] + p["path"])
         assert result["dispatched"] and result["authorizationEnds"]
     print(

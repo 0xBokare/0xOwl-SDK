@@ -1,9 +1,9 @@
 name: SDK quality and dependency audit
 on:
   push:
-    branches: [phase-14.3/sdk-qualification, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
+    branches: [phase-14.4/memory-stability, phase-14.3/sdk-qualification, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
   pull_request:
-    branches: [main, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
+    branches: [main, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding, phase-14.3/sdk-qualification]
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,8 @@ jobs:
           python3 -m venv .quality
           .quality/bin/pip install ruff==0.11.13 mypy==1.16.1 pip-audit==2.9.0
           .quality/bin/pip install ./packages/python
+      - name: Check physical monitor process accounting
+        run: python3 -B tests/endurance/test_observer.py
       - name: Verify SDK brand and inventory retained names
         run: python3 scripts/branding-audit.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

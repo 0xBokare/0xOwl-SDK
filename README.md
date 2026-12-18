@@ -6,7 +6,7 @@ Official independent Python and Node.js client libraries for the **experimental*
 
 [Browser repository](https://github.com/0xBokare/zero-brouser) · [Phase 14 foundation](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
 
-[Phase 14.2 qualification](docs/phase14.2-acceptance.md) · [Phase 14.3](docs/phase14.3-acceptance.md) · [Kali kit](physical/README.md) · [Event and error handling](docs/event-lifecycle.md)
+[Phase 14.2 qualification](docs/phase14.2-acceptance.md) · [Phase 14.3](docs/phase14.3-acceptance.md) · [Kali kit](physical/README.md) · [Event and error handling](docs/event-lifecycle.md) · [Memory qualification](docs/phase14.4-acceptance.md)
 
 ## Status
 
