@@ -49,3 +49,13 @@ For TypeScript use `npm install --ignore-scripts --save-dev typescript@5.9.3 @ty
 Check window and launcher icons, clipboard using synthetic text, keyboard-only pairing, Escape, screen reader announcements, tab order, contrast and focus return in both themes. Check Back and Forward. Split and detach sessions, try the Python and Node interpreters, open only the new project in the workspace, review trust, edit and save a sample file. Compare memory in the system monitor at startup, after repeated tests and after closing.
 
 Stop the server with Ctrl+C, revoke clients, disable Automation Server and exit Bowl. Check that child processes exit. In an external terminal run `python3 accept.py --manual` from the kit root. Enter p, f or s for each step. Record reasons for skips separately. Keep the resulting acceptance JSON and REVISIONS. Remove only the disposable kit directory when finished. No persistent desktop entry is installed.
+
+## Optional 8 GB observation
+
+From the verified kit root run `python3 endurance.py --minutes 30` instead of start.sh. For an extracted run use `python3 endurance.py --minutes 60 --extract`. Add `--display x11` or `--display wayland` in a matching desktop session. These commands need no extra packages or privileges. Keep the launching terminal open.
+
+Repeat the same sequence in each of three equal windows. Use the demo, create and close tabs, reload and traverse history. Switch themes in Settings. Check that the icon and preference remain correct across tabs. Open the disposable project and an editor file. Try Bash and available Zsh and Fish profiles, split and detach the terminal and run `seq 1 6000`. Run the paired examples above with fresh approval. Check denial, recovery and revocation. Record any differences between windows manually.
+
+After the third window close the extra tabs, project and terminal sessions, disable automation and leave the browser idle for at least 60 seconds. Wait for the observation-finished prompt before exiting normally. Verify in the desktop process monitor that the test processes have gone. Do not change OS security settings on startup failure.
+
+The local observer totals descendant RSS every five seconds, including terminal children. Shared pages may be counted more than once. Window four is idle recovery. A PASS covers sampling duration and launcher exit only. An early exit or incomplete visibility can yield SKIP. Both tools write local JSON and text reports without collecting command lines or profile data. No data leaves the device automatically. Save only reviewed reports before deleting the test directory.

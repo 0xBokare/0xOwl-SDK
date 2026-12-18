@@ -1,0 +1,481 @@
+"use strict";
+// Private Electron test harness. No renderer IPC additions or remote debugger.
+const fs = require("node:fs"),
+  path = require("node:path"),
+  assert = require("node:assert/strict");
+const { spawn, execFileSync } = require("node:child_process"),
+  { once } = require("node:events");
+const { BrowserWindow, webContents } = require("electron");
+const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+const sdk = require("./endurance.cjs");
+module.exports = async (ctx) => {
+  const {
+    app,
+    win,
+    guest,
+    origin,
+    until,
+    focus,
+    act,
+    status,
+    command,
+    layout,
+    call,
+    ui,
+    connect,
+    tmp,
+  } = ctx;
+  const minutes = Number(process.env.MINUTES);
+  assert([0, 30, 60].includes(minutes));
+  const wc = win.webContents,
+    debug = wc.debugger;
+  assert(!debug.isAttached());
+  debug.attach("1.3");
+  const start = performance.now(),
+    elapsed = () => Math.round(performance.now() - start);
+  const root = path.join(tmp, "project");
+  const file = path.resolve("test-diagnostics/memory.json");
+  const counts = {},
+    data = {
+      minutes,
+      revision: process.env.GITHUB_SHA,
+      counts,
+      windows: [],
+      samples: [],
+      outcome: "incomplete",
+    };
+  const add = (key, n = 1) => (counts[key] = (counts[key] || 0) + n);
+  const save = () => {
+    fs.writeFileSync(file + ".part", JSON.stringify(data));
+    fs.renameSync(file + ".part", file);
+  };
+  const processes = () => app.getAppMetrics();
+  const rss = (pid) =>
+    Number(
+      /VmRSS:\s+(\d+)/.exec(
+        fs.readFileSync("/proc/" + pid + "/status", "utf8"),
+      )[1],
+    );
+  const num = (type) =>
+    process.getActiveResourcesInfo().filter((r) => r === type).length;
+  const listeners = (c) =>
+    c.eventNames().reduce((sum, n) => sum + c.listenerCount(n), 0);
+  const terminal = (action, args = {}) =>
+    call("localTerminal", { action, ...args });
+  const project = (action, args = {}) => call("project", { action, ...args });
+  const settings = async () => {
+    await focus();
+    await layout({ action: "mode", kind: "workspace", mode: "docked" });
+    await layout({ action: "tool", tool: "settings" });
+    await until(
+      () => ui('!!document.querySelector("select[aria-label=Theme]")'),
+      "settings",
+    );
+  };
+  const mode = async (value) => {
+    await focus();
+    await layout({ action: "mode", kind: "terminal", mode: value });
+  };
+  const initial = (await call("getState")).active;
+  const samples = async (phase) => {
+    const all = processes(),
+      s = await status();
+    const dom = await debug.sendCommand("Memory.getDOMCounters");
+    const heap = await debug.sendCommand("Runtime.getHeapUsage");
+    const guestHeap = await guest.executeJavaScript(
+      "performance.memory.usedJSHeapSize",
+    );
+    const row = {
+      phase,
+      ms: elapsed(),
+      mainKiB: Math.round(process.memoryUsage().rss / 1024),
+      mainHeap: process.memoryUsage().heapUsed,
+      shellKiB: rss(wc.getOSProcessId()),
+      guestKiB: rss(guest.getOSProcessId()),
+      gpuKiB:
+        all
+          .filter((p) => p.type === "GPU")
+          .reduce((a, p) => a + rss(p.pid), 0) || null,
+      shellHeap: heap.usedSize,
+      shellHeapCapacity: heap.totalSize,
+      guestHeap,
+      ...dom,
+      liveElements: await ui('document.getElementsByTagName("*").length'),
+      mainFD: fs.readdirSync("/proc/self/fd").length,
+      processes: all.length,
+      contents: webContents.getAllWebContents().length,
+      watchers: num("FSEventWrap"),
+      timers: num("Timeout"),
+      childHandles: num("ProcessWrap"),
+      shellListeners: listeners(wc),
+      guestListeners: listeners(guest),
+      sessions: s.clients.length,
+      activity: s.activity.length,
+      ...s.resources,
+      terminals: (await terminal("state")).sessions.length,
+      cpu: all.reduce((r, p) => {
+        r[p.type] = (r[p.type] || 0) + p.cpu.percentCPUUsage;
+        return r;
+      }, {}),
+    };
+    data.samples.push(row);
+    return row;
+  };
+  async function browse() {
+    await focus();
+    const next = await command("tab new");
+    await command("open " + origin + "/transient");
+    const tab = await until(
+      () =>
+        webContents
+          .getAllWebContents()
+          .find((c) => c.getURL() === origin + "/transient" && !c.isLoading()),
+      "new tab",
+    );
+    await tab.loadURL(origin + "/second");
+    async function navigate(trigger, url) {
+      const done = once(tab, "did-finish-load", {
+        signal: AbortSignal.timeout(15000),
+      });
+      trigger();
+      await done;
+      assert.equal(tab.getURL(), origin + url);
+    }
+    await navigate(() => tab.reload(), "/second");
+    add("reloads");
+    await navigate(() => tab.navigationHistory.goBack(), "/transient");
+    add("back");
+    await navigate(() => tab.navigationHistory.goForward(), "/second");
+    add("forward");
+    await focus();
+    await command("tab switch " + initial);
+    await command("tab close " + next);
+    await until(() => tab.isDestroyed(), "tab released");
+    add("tabRoundTrips");
+    await layout({ action: "mode", kind: "workspace", mode: "hidden" });
+    await until(
+      () => ui('!document.querySelector(".settings-workspace")'),
+      "hidden",
+    );
+    await settings();
+    for (const theme of ["light", "dark"]) {
+      await ui(
+        '(()=>{const s=document.querySelector("select[aria-label=Theme]");s.value=' +
+          JSON.stringify(theme) +
+          ';s.dispatchEvent(new Event("change",{bubbles:true}))})()',
+      );
+      await until(
+        () =>
+          ui(
+            'document.querySelector("select[aria-label=Theme]").value===' +
+              JSON.stringify(theme),
+          ),
+        "selection",
+      );
+      await ui(
+        'document.querySelector("select[aria-label=Theme]").form.requestSubmit()',
+      );
+      await until(
+        async () =>
+          (await call("getSettings")).theme === theme &&
+          (await ui(
+            "document.documentElement.dataset.theme===" + JSON.stringify(theme),
+          )),
+        "theme",
+      );
+      add("themeChanges");
+    }
+  }
+  async function permission() {
+    const c = await connect(["metadata", "events"]);
+    try {
+      await c.request("events.subscribe");
+      await assert.rejects(c.request("page.scan"), {
+        code: "CAPABILITY_DENIED",
+      });
+      assert.equal(
+        (await c.request("page.title")).title,
+        "Bowl protocol fixture",
+      );
+      add("denialRecoveries");
+      await focus();
+      await act({ action: "revoke", id: c.session });
+      await until(() => c.closed, "revocation");
+      await assert.rejects(c.request("page.title"));
+      assert.equal(c.pending.size, 0);
+      add("revocations");
+    } finally {
+      await c.disconnect();
+    }
+  }
+  async function editor() {
+    await focus();
+    await layout({ action: "tool", tool: "project" });
+    await until(
+      () => ui('!!document.querySelector(".project-workspace")'),
+      "project",
+    );
+    const { root: r } = await project("recent", { index: 0 });
+    assert(r.path === root && !r.trusted);
+    await until(
+      () =>
+        ui('!!document.querySelector(".project-tree button[title=sample]")'),
+      "tree",
+    );
+    await ui(
+      'document.querySelector(".project-tree button[title=sample]").dispatchEvent(new MouseEvent("dblclick",{bubbles:true}))',
+    );
+    await until(
+      () => ui('!!document.querySelector(".cm-content")'),
+      "opened editor",
+    );
+    const approval = spawn(
+      "node",
+      [
+        path.join(__dirname, "native-browser-dialog.cjs"),
+        "Trust local project",
+        "allow",
+      ],
+      { stdio: "inherit" },
+    );
+    const done = once(approval, "close");
+    await focus();
+    const trusted = await project("trust", { id: r.id, value: true });
+    assert.equal((await done)[0], 0);
+    assert(trusted.root.trusted);
+    add("projects");
+    return r.id;
+  }
+  async function terminals(i) {
+    await focus();
+    await terminal("view", { view: "system" });
+    const pids = [];
+    async function run(profile, text, marker) {
+      await focus();
+      const { id } = await terminal("create", { profile });
+      const pid = await until(
+        async () =>
+          (await terminal("state")).sessions.find((s) => s.id === id)?.pid,
+        "started " + profile,
+      );
+      pids.push(pid);
+      const output = async () =>
+        (await terminal("read", { id, after: 0 })).entries
+          .map((x) => x.text)
+          .join("");
+      await until(async () => (await output()).length > 0, "prompt " + profile);
+      await focus();
+      await terminal("input", { id, text: text + "\n" });
+      await until(
+        async () => (await output()).includes(marker),
+        "output " + profile,
+      );
+      add(profile);
+      return id;
+    }
+    const bash = await run(
+      "bash",
+      "seq 1 6000; printf 'OUTPUT_%s\\n' FINISHED",
+      "OUTPUT_FINISHED",
+    );
+    add("outputLines", 6000);
+    const py = await run("python", 'print("PY_"+"OK")', "PY_OK");
+    await focus();
+    await terminal("split", {
+      id: py,
+      direction: i % 2 ? "horizontal" : "vertical",
+    });
+    assert.equal((await terminal("state")).groups.length, 2);
+    add("splits");
+    const node = await run("node", 'console.log("NODE_"+"OK")', "NODE_OK");
+    await samples("loaded");
+    if (i % 3 === 0) {
+      for (const placement of ["overlay", "floating"]) {
+        await mode(placement);
+        const target = await until(
+          () =>
+            webContents
+              .getAllWebContents()
+              .find((c) => c.getURL().includes("toolWindow=terminal")),
+          "separate terminal",
+        );
+        await until(
+          () =>
+            target.executeJavaScript(
+              '!!document.querySelector(".native-terminal-host")',
+            ),
+          "moved terminal",
+        );
+        assert.equal(
+          (
+            await target.executeJavaScript(
+              'window.zero.localTerminal({action:"state"})',
+            )
+          ).sessions.length,
+          3,
+        );
+        await mode("docked");
+        await until(() => target.isDestroyed(), "terminal surface disposed");
+        await until(
+          () => ui('!!document.querySelector(".native-terminal-host")'),
+          "reattach",
+        );
+        add(placement);
+      }
+    }
+    return async () => {
+      await focus();
+      await terminal("stop", { id: node });
+      assert.equal(
+        (await terminal("state")).sessions.find((s) => s.id === node).status,
+        "exited",
+      );
+      add("processStops");
+      for (const id of [node, py, bash]) {
+        await focus();
+        await terminal("close", { id });
+        add("terminalClosures");
+      }
+      await until(
+        () => pids.every((pid) => !fs.existsSync("/proc/" + pid)),
+        "PTY children released",
+      );
+    };
+  }
+  async function exercise(kind) {
+    const row = await sdk(ctx);
+    for (const k of [
+      "connections",
+      "disconnects",
+      "forms",
+      "navigations",
+      "discoveries",
+      "cancellations",
+      "python",
+      "node",
+    ])
+      add("sdk_" + k, row[k]);
+    data.sdk.push({
+      kind,
+      ms: elapsed(),
+      baseline: row.baseline,
+      peak: row.peak,
+      final: row.final,
+      p95: row.p95,
+    });
+  }
+  async function cycle(i) {
+    data.stage = "browsing";
+    await browse();
+    await samples("browsed");
+    data.stage = "sdk";
+    await permission();
+    await exercise("sdk");
+    data.stage = "project";
+    const id = await editor();
+    data.stage = "terminal";
+    const stop = await terminals(i);
+    data.stage = "combined";
+    assert(await ui('!!document.querySelector(".cm-content")'));
+    await exercise("combined");
+    assert(await ui('!!document.querySelector(".cm-content")'));
+    data.stage = "cleanup";
+    await stop();
+    await ui(
+      "document.querySelector('button[aria-label=\"Close sample\"]').click()",
+    );
+    await until(
+      () => ui('!document.querySelector(".cm-content")'),
+      "editor release",
+    );
+    await focus();
+    assert.equal((await project("close", { id })).root, null);
+    add("editorClosures");
+    await settings();
+    await until(
+      () =>
+        num("FSEventWrap") <= data.baseline.watchers &&
+        num("ProcessWrap") <= data.baseline.childHandles,
+      "watchers and children released",
+    );
+    await until(
+      () => webContents.getAllWebContents().length === data.baseline.contents,
+      "surface count",
+    );
+    const row = await samples("settled");
+    for (const field of [
+      "connections",
+      "pending",
+      "active",
+      "draining",
+      "queuedBytes",
+      "sessions",
+      "terminals",
+    ])
+      assert.equal(row[field], 0, field);
+    assert.equal((await call("getState")).tabs.length, 1);
+    assert.equal(BrowserWindow.getAllWindows().length, 1);
+    assert(row.activity <= 100);
+    add("rounds");
+    save();
+    console.log("MEMORY_ROUND", i, elapsed());
+  }
+  try {
+    data.sdk = [];
+    await mode("docked");
+    await settings();
+    await until(() => !guest.isLoading(), "initial guest");
+    data.baseline = await samples("baseline");
+    await cycle(0);
+    data.warm = await samples("warm");
+    const windows = minutes ? 3 : 1;
+    let i = 1;
+    for (let j = 0; j < windows; j++) {
+      const begin = elapsed(),
+        before = { ...counts };
+      do {
+        await cycle(i++);
+      } while (elapsed() - begin < (minutes * 60000) / windows);
+      const end = await samples("window");
+      data.windows.push({
+        durationMs: elapsed() - begin,
+        end,
+        counts: Object.fromEntries(
+          Object.keys(counts).map((k) => [k, counts[k] - (before[k] || 0)]),
+        ),
+      });
+      save();
+    }
+    data.durationMs = data.windows.reduce((s, w) => s + w.durationMs, 0);
+    assert(data.durationMs >= minutes * 60000);
+    data.stage = "idle";
+    for (let j = 0; j < (minutes ? 6 : 1); j++) {
+      await delay(5000);
+      data.idle = await samples("idle");
+    }
+    // Only after the natural recovery measurement. Fixed test-only shell diagnostics.
+    await debug.sendCommand("HeapProfiler.collectGarbage");
+    data.final = await samples("postGC");
+    for (const field of [
+      "guestListeners",
+      "shellListeners",
+      "watchers",
+      "childHandles",
+      "contents",
+    ])
+      assert(data.final[field] <= data.warm[field], field + " grew");
+    assert(
+      data.final.mainFD <= data.warm.mainFD + 12,
+      "open descriptor growth",
+    );
+    data.outcome = "completed";
+    console.log(
+      "MEMORY_COMPLETE",
+      JSON.stringify({ minutes, counts, durationMs: data.durationMs }),
+    );
+  } finally {
+    save();
+    debug.detach();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+};

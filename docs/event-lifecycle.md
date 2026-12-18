@@ -10,7 +10,7 @@ Pair with the active, fully loaded normal tab. Request events and await subscrib
 | Failed load or close during navigation | Never infer success. tab.closed can only reach a still-authorized session. No new tab inherits the grant. |
 | Revocation, expiry, disconnect or shutdown | A terminal event can arrive without a subscription. Abrupt EOF can prevent delivery. Discard the handle and any code. |
 
-The [browser contract](https://github.com/0xBokare/zero-brouser/blob/068e4d58b1ab455e0eaaeaf6d15becd39c292445/docs/automation-events.md) governs delivery. Peer tests prove parsing and queue order. They do not establish native load notification after authorization ends.
+The [browser contract](https://github.com/0xBokare/zero-brouser/blob/c5651033f1be4010ae30f03688a40903a5a66e04/docs/automation-events.md) governs delivery. Peer tests prove parsing and queue order. They do not establish native load notification after authorization ends.
 
 ## Responding to BowlError.code
 

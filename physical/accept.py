@@ -71,7 +71,7 @@ check(
 )
 for variable in ("DISPLAY", "WAYLAND_DISPLAY"):
     check(variable + " set", True if os.environ.get(variable) else None)
-for program in ("xdotool", "wmctrl", "scrot", "xclip"):
+for program in ("bash", "zsh", "fish", "xdotool", "wmctrl", "scrot", "xclip"):
     check("Optional " + program, True if shutil.which(program) else None)
 if args.manual:
     for item in (
@@ -79,6 +79,9 @@ if args.manual:
         "Extracted application opens with sandbox",
         "X11 window and launcher icons",
         "Wayland window and launcher icons",
+        "Settings persist through a tab change",
+        "Zsh when available",
+        "Fish when available",
         "Both themes, clipboard, back and forward",
         "Bash, split sessions, Python and Node interpreters, detach and return focus",
         "Disposable project, trust prompt, edit and save",
@@ -102,5 +105,8 @@ with tempfile.NamedTemporaryFile(
     mode="w", dir=root, prefix="acceptance-", suffix=".json", delete=False
 ) as report:
     json.dump(dict(hardware=metrics, checks=rows), report, indent=2)
+    with Path(report.name).with_suffix(".txt").open("x") as summary:
+        for row in rows:
+            print(row["status"], row["test"], "(" + row["source"] + ")", file=summary)
     print(Path(report.name).name)
 sys.exit(int(any(row["status"] == "FAIL" for row in rows)))

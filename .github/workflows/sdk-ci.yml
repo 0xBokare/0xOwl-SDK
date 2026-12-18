@@ -1,9 +1,9 @@
 name: SDK qualification
 on:
   push:
-    branches: [phase-14.3/sdk-qualification, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding, main]
+    branches: [phase-14.4/memory-stability, phase-14.3/sdk-qualification, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding, main]
   pull_request:
-    branches: [main, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
+    branches: [main, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding, phase-14.3/sdk-qualification]
 permissions:
   contents: read
 jobs:
@@ -98,7 +98,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: 0xBokare/zero-brouser
-          ref: 068e4d58b1ab455e0eaaeaf6d15becd39c292445
+          ref: c5651033f1be4010ae30f03688a40903a5a66e04
           path: .browser
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: 0xBokare/zero-brouser
-          ref: 068e4d58b1ab455e0eaaeaf6d15becd39c292445
+          ref: c5651033f1be4010ae30f03688a40903a5a66e04
           path: .browser
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -141,7 +141,7 @@ jobs:
       - name: Pinned browser source build
         working-directory: .browser
         run: |
-          test "$(git rev-parse HEAD)" = 068e4d58b1ab455e0eaaeaf6d15becd39c292445
+          test "$(git rev-parse HEAD)" = c5651033f1be4010ae30f03688a40903a5a66e04
           node scripts/verify-lock.cjs
           npm ci
           node node_modules/electron/install.js
