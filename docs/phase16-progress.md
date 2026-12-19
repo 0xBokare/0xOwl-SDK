@@ -20,3 +20,26 @@ The timed workload opens and closes Explore twice per round, verifies the lazy r
 ## Recovery checkpoint
 
 SDK 976c54d passed installed package qualification and standard endurance. Extended run 50365511445 stopped in the 30-minute job after 38 completed rounds. A DOM query was rejected with BUSY during unneeded Inspector cleanup. The browser now releases owned resources only and the harness checks the active tab is idle after closing Explore. No action retry or assertion suppression. Regenerate the kit from the new pair and verify both timed jobs.
+
+## Phase 16.1 starting audit · 19 December 2026
+
+The browser at a3b9567 and SDK at 2e6e595 passed 9 and 8 hosted checks. [Extended qualification](https://github.com/0xBokare/0xOwl-SDK/actions/runs/50370115986) superseded the earlier BUSY failure with 109 completed hour-run rounds, 2,180 queries and 218 panel cycles. This evidence applies only to the starting pair. Standalone stability was excluded by changed-path filters, not consolidated.
+
+| Gate | Starting classification | Remaining verification or implementation |
+|---|---|---|
+| A | Implemented and verified | Both heads, workflow history, permission gateway, isolated discovery, SDK contract and editor reviewed |
+| B | Partial | Native picking and highlighting work. Missing trusted hover tooltip and keyboard cleanup tests |
+| C | Partial | Heuristic metadata needs computed AX values and source distinctions |
+| D | Missing | Replace manual paste with validated insertion preserving the draft |
+| E | Partial | Counts need incremental visible subtree reconciliation |
+| F | Partial | Basic fields work. Add bounded relationships, combinations and positions |
+| G | Partial | Collection discovery needs paged selected fields, repeat inference and export |
+| H | Partial | Paged drill-down needs expandable branches, keyboard and layout evidence |
+| I | Partial | Keep read-only handles distinct. Test parity and optional structured data |
+| J | Partial | Saved record walkthroughs passed. Extend installed demonstrations |
+| K | Implemented and verified | Keep the lock and ownership cleanup. Repeat on the new pair |
+| L | Implemented but unverified on new revisions | Measure identical content, bytes, long runs and recovery |
+| M | Intentionally restricted | Never extend to private, credential, closed-root or foreign content |
+| N | Manual verification required | Inspect native captures on the new revisions |
+| O–R | Missing for new revisions | Regenerate pin, contracts, packages, kit, reports and check final CI |
+| Future phase | Deferred | Full visual workflow graph and unrestricted selectors remain outside this work |
