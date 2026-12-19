@@ -4,7 +4,7 @@
   const site=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(project,'index.html')));});
   await new Promise((resolve,reject)=>site.once('error',reject).listen(8765,'127.0.0.1',resolve));
   try{
-   for(const [lang,exe,file] of [['python',path.join(project,'.venv/bin/python'),'program.py'],['node','node','program.mjs']]){
+   for(const [lang,exe,file] of [['python',path.join(project,'.venv/bin/python'),'program.py'],['node','node','program.mjs'],['typescript','node','studio.mjs']]){
     await focus();await command('open '+workflow.origin+'/index.html?case='+lang);
     await until(()=>webContents.getAllWebContents().some(c=>c.getURL()===workflow.origin+'/index.html?case='+lang&&!c.isLoading()),'program document');
     const saved=await call('workflowLibrary',{action:'save',id:null,workflow});

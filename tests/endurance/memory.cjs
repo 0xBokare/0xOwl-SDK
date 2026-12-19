@@ -495,6 +495,48 @@ module.exports = async (ctx) => {
     add("programLocators");
     data.programs.push(times);
   }
+  async function studio() {
+    data.studio ??= [];
+    for (let i=0; i<2; i++) {
+      const t=performance.now();
+      await layout({action:"tool",tool:"workflows"});
+      await until(()=>ui('!!document.querySelector(".studio-board")'),"Studio mounted");
+      const timing={openMs:performance.now()-t};
+      const sample=await ui(`(async()=>{
+        const frame=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+        const workflow=()=>JSON.parse(document.querySelector('.workflow-editor').value);
+        const click=label=>Array.from(document.querySelectorAll('.workflow-workspace button')).find(b=>b.textContent.trim()===label&&!b.disabled).click();
+        const start=performance.now();
+        const before=workflow().steps.length;
+        for(let j=0;j<5;j++){
+          document.querySelector('[data-add=log]').click();
+          await frame();
+        }
+        await frame();
+        const editMs=performance.now()-start;
+        if(workflow().steps.length!==before+5)throw Error('Lost visual edit');
+        click('Undo');await frame();
+        if(workflow().steps.length!==before+4)throw Error('Undo mismatch');
+        click('Redo');await frame();
+        if(workflow().steps.length!==before+5)throw Error('Redo mismatch');
+        const result=workflow();
+        const zoom=performance.now();click('+');await frame();click('−');await frame();
+        const zoomMs=performance.now()-zoom;
+        for(let j=0;j<5;j++){click('Undo');await frame()}
+        if(workflow().steps.length!==before)throw Error('Undo cleanup');
+        return {result,editMs,zoomMs}
+      })()`);
+      const start=performance.now();
+      const check=await call("workflowLibrary",{action:"validate",workflow:sample.result});
+      assert.equal(check.ok,true);
+      timing.validationMs=performance.now()-start;
+      timing.editFiveMs=sample.editMs;
+      timing.zoomPairMs=sample.zoomMs;
+      await settings();
+      await until(()=>ui('!document.querySelector(".studio-board")'),"Studio closed");
+      data.studio.push(timing);add("studioCycles");add("studioEdits",5);add("studioUndoRedo");add("studioValidations");
+    }
+  }
   async function cycle(i) {
     data.stage = "browsing";
     await browse();
@@ -502,6 +544,7 @@ module.exports = async (ctx) => {
     data.stage = "sdk";
     await programs();
     await inspectDocument();
+    await studio();
     await permission();
     await exercise("sdk");
     data.stage = "project";
