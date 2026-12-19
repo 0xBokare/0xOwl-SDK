@@ -81,3 +81,11 @@ On Kali x64 verify SHA256SUMS before opening the private build. Use only synthet
 Use Find with button, visible:role=button, #sample-card and //table. Try the open shadow example and the opaque frame boundary. Choose watch on the card section and press Update card. Check the summary and stop watching. Reload and ensure stale references fail. Try dark and light themes, keyboard navigation, compact docking and detached placement.
 
 Use the installed Python and Node examples above from System Terminal. Review metadata, dom, styles, accessibility and highlight only when needed. Revoke access, confirm later operations fail and pair anew for the next example. Check the synthetic exports and compare them with the visible table. Record display scale, memory, CPU and any failures. Phase 14.4 physical startup is the only prior physical result.
+
+### Inspector acceptance record
+
+Repeat with Explore docked and floating, then detach it and return to the main window. Exercise split, center, maximize and restore where available. Record unsupported placements separately. Check 1024 × 768, 1280 × 720, 1366 × 768 and 1920 × 1080 at normal scaling and any supported high DPI scale. Hover at viewport edges, scroll and zoom. Use Escape, then cancel by closing Explore. Check that neither submits the form. Revoke during inspection and check that the tooltip and highlight clear.
+
+Find visible:table and confirm the synthetic headers. After processing two records, find visible:table > tbody and inspect the inferred pair. Select the North and South list, inspect Data and choose a field. Check preview before confirming each export. Use Watch on the delayed output, toggle updates and trigger the delay. Verify that detached nodes cannot be inserted. Close the test browser before recording results.
+
+Run `python3 accept.py --manual` from the extracted kit. Enter p for verified, f for failed or s for untested. Keep the generated local JSON and text files separate from the kit. The report never certifies untested items.

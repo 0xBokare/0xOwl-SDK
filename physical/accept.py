@@ -90,6 +90,15 @@ if args.manual:
         "Node sample results and cancellation",
         "Deny one action and verify no new row",
         "Revoke live session and reject old authorization",
+        "Picker tooltip follows pointer and zoom, clears on Escape and never activates links or form",
+        "Computed accessibility and DOM hints remain distinct on controls and open shadow samples",
+        "Arrow navigation and watched branches refresh, pause, resume and stop cleanly",
+        "Insertion preserves draft, requires unique control, supports undo and fresh approval",
+        "Table, list and repeated previews match the synthetic rows and confirmed CSV",
+        "1024x768 layout and keyboard focus",
+        "1280x720 layout and keyboard focus",
+        "1366x768 layout and keyboard focus",
+        "1920x1080 layout and keyboard focus",
         "Memory settles after repeated tests and all test processes exit",
     ):
         answer = ""

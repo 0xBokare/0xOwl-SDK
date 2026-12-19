@@ -94,13 +94,34 @@ try {
     group.count < 2
   )
     throw Error("Incomplete fixture preview");
+  if ((await page.domCount("visible:th")) !== 2)
+    throw Error("Expected two headers");
+  try {
+    await page.domAttributes("expired-demo-handle");
+    throw Error("Stale reference accepted");
+  } catch (e) {
+    if (!(e instanceof BowlError) || e.code !== "STALE_ELEMENT") throw e;
+  }
+  const control = new AbortController();
+  const pending = page.domFind("visible:th", 0, { signal: control.signal });
+  control.abort();
+  try {
+    if ((await pending).rows.length !== 2)
+      throw Error("Incomplete response before cancellation");
+  } catch (e) {
+    if (!(e instanceof OperationCancelledError)) throw e;
+  }
+  // Reserve a new quota window for extraction and cancellation.
+  await new Promise((resolve) => setTimeout(resolve, 1010));
   if (!(await page.extractLinks()).length) throw Error("Missing fixture links");
   const tables = await page.extractTables(),
     processed = [
       ...new Set(
         tables
           .flat()
-          .filter((r) => r[1] === "Processed")
+          .filter(
+            (r) => r[1] === "Processed" && /^[a-zA-Z0-9]{1,24}$/.test(r[0]),
+          )
           .map((r) => r[0]),
       ),
     ];

@@ -53,3 +53,5 @@ The browser at a3b9567 and SDK at 2e6e595 passed 9 and 8 hosted checks. [Extende
 - [ ] Physical Kali acceptance and independent reviews. Earlier startup confirmation applies to 14.4 only.
 
 Phase 17 remains on hold until the automated qualification record is complete and the maintainer has reviewed outstanding manual checks.
+
+19 December 2026 · The first installed fixture on 0cd9d7c completed structured reads and then hit RATE_LIMITED in the native terminal. The example separates read batches across the existing quota windows. It checks duplicate headers, a deliberately expired handle and cancellation without retrying any action. Only alphanumeric fixture values up to 24 characters enter reports. Verify all three installed clients on the new pin.
