@@ -21,3 +21,7 @@ Resume on phase-17/visual-automation-studio and phase-17/automation-studio-sdk. 
 Browser implementation history lives in its Phase 17 progress log. This SDK branch reuses the negotiated v2 operations. Added an installed TypeScript walkthrough, two dataset formats, ten template copies plus one dataset example, an extended demo and Studio lifecycle measurements. See protocol/pin.json for the exact browser source. Local checks passed for build, generated contract cases, templates and strict example compilation. Hosted run counts and archive checks require separate verification on the final push.
 
 Resume by comparing the draft head, pin and browser source. Check all four workflows for push and pull request. Inspect memory.json for actual cycle counts and cleanup. Rebuild the kit from matching Actions artifacts only. Physical acceptance remains open.
+
+## Resynchronization
+
+9210837 audited the base. 515789c introduced installed clients and extended workloads. The previous SDK qualification succeeded on the earlier browser source. This update pins the browser follow-up for draft recovery, recorded actions and execution events. The generated schema hash is unchanged. Qualify again on this push and compare both REVISIONS values before physical use.
