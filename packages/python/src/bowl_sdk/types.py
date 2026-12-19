@@ -124,3 +124,13 @@ class DOMPage(TypedDict):
     details: list[DOMField]
     document: str
     frame: str
+
+
+class DOMData(TypedDict):
+    kind: Literal["table", "list", "repeated"]
+    headers: list[str]
+    records: list[list[str]]
+    merged: bool
+    truncated: bool
+    more: bool
+    count: int

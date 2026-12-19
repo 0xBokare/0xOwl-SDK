@@ -8,6 +8,7 @@ from .errors import error
 from .types import (
     DOMPage,
     DOMNode,
+    DOMData,
     ActionResult,
     Capability,
     Direction,
@@ -139,6 +140,10 @@ class Page:
         if query is not None:
             params["query"] = query
         return self._req("dom.read", params)
+
+    def dom_data(self, ref: str, *, offset: int = 0) -> DOMData:
+        """Preview visible data with both dom and extract grants. Check more and truncated."""
+        return self._req("dom.data", {"ref": ref, "offset": offset})
 
     def dom_one(self, query: str) -> DOMNode:
         result = self.dom_find(query)

@@ -1,8 +1,8 @@
 {
   "browserRepository": "0xBokare/zero-brouser",
-  "browserRevision": "a3b95671217f0f170931b5201849d8af4d07b2ba",
+  "browserRevision": "50c34aba0824f4f26332ec7605ccb7497a889052",
   "version": 1,
-  "schemaSha256": "e0c5e10d2ccffc02b396fcb47ef072b5060275a52f4fb2fe565de68874bdc963",
+  "schemaSha256": "3db4d35893d404ff33de5c55bf32aa4d868ba0152d254958e4a28a57280d20ab",
   "platform": "linux-x64",
   "browserVersion": "0.0.1",
   "previousQualifiedBrowserCandidate": {

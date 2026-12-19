@@ -74,6 +74,26 @@ try {
     await button.click();
     await page.waitForText("Result " + value);
   }
+  // Start the read batch in a fresh 20-request quota window.
+  await new Promise((resolve) => setTimeout(resolve, 1010));
+  const table = await page.domOne("visible:table");
+  await page.domAttributes(table.ref);
+  const children = await page.dom({ op: "children", ref: table.ref });
+  const preview = await page.domData(table.ref);
+  const group = await page.domData(
+    (await page.domOne("visible:table > tbody")).ref,
+  );
+  if (
+    !table.width ||
+    !table.height ||
+    !children.rows.length ||
+    preview.kind !== "table" ||
+    !preview.records.length ||
+    preview.truncated ||
+    group.kind !== "repeated" ||
+    group.count < 2
+  )
+    throw Error("Incomplete fixture preview");
   if (!(await page.extractLinks()).length) throw Error("Missing fixture links");
   const tables = await page.extractTables(),
     processed = [

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bowl protocol fixture</title>
+<style>
+:root{color-scheme:light dark;font:18px system-ui}body{max-width:36rem;margin:3rem auto;padding:1rem}
+button,input{font:inherit;padding:.4rem}table{border-collapse:collapse}th,td{padding:.5rem;border:1px solid}
+</style>
+<h1>Bowl local form</h1>
+<p>Use synthetic records only. Reload to clear the table.</p>
+<form><label>Search fixture <input maxlength="24" pattern="[a-zA-Z0-9]+" required></label>
+<button>Run fixture</button></form>
+<p role="status">Ready</p>
+<table><caption>Processed samples</caption><thead><tr><th>Query</th><th>Status</th></tr></thead><tbody></tbody></table>
+<p><a href="./index.html">Fresh document</a></p>
+<script>
+document.querySelector('form').onsubmit = event => {
+ event.preventDefault()
+ const value = document.querySelector('input').value
+ const row = document.querySelector('tbody').insertRow()
+ row.insertCell().textContent = value
+ row.insertCell().textContent = 'Processed'
+ document.querySelector('[role=status]').textContent = 'Result ' + value
+}
+</script>
+</html>
+<details>
+<summary>Additional locator exercises</summary>
+<label>Queue <select><option>North</option><option>South</option></select></label>
+<label><input type="checkbox"> Reviewed</label>
+<label><input type="radio" name="group"> A</label>
+<label><input type="radio" name="group"> B</label>
+<div id="primary"><button data-testid="first">Duplicate</button></div>
+<div id="secondary"><button>Duplicate</button></div>
+<button id="delay">Load sample</button>
+<div id="dynamic" aria-live="polite"></div>
+<div id="shadow"></div>
+</details>
+<p id="validation" role="alert"></p>
+<script>
+document.querySelector('form input').addEventListener('invalid',()=>{
+ document.querySelector('#validation').textContent='Supply 1 to 24 letters or digits.'
+})
+document.querySelector('form input').addEventListener('input',()=>{
+ document.querySelector('#validation').textContent=''
+})
+document.querySelector('#delay').onclick=()=>{
+ const output=document.querySelector('#dynamic')
+ output.replaceChildren()
+ setTimeout(()=>{
+  const button=document.createElement('button')
+  button.textContent='Delayed record'
+  button.onclick=()=>button.remove()
+  output.replaceChildren(button)
+ },450)
+}
+const root=document.querySelector('#shadow').attachShadow({mode:'open'})
+const button=document.createElement('button')
+button.textContent='Shadow sample'
+root.append(button)
+</script>

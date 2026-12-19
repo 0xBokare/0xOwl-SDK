@@ -1,5 +1,6 @@
 export {
   type DOMNode,
+  type DOMData,
   type DOMQuery,
   Browser,
   Page,

@@ -43,3 +43,19 @@ Generated contract cases passed locally in Node. Hosted native, extended memory,
 For one unambiguous node use dom_one or domOne. Multiple matches or incomplete discovery raise AMBIGUOUS_ELEMENT. Empty results raise ELEMENT_NOT_FOUND. With dom_count or domCount, None or null signals an incomplete snapshot. dom_attributes and domAttributes refresh a scoped reference and return a string map. Node rows include text, x, y, width and height. For Python cancellation start an operation with browser.start("dom.read", {"op":"find","query":"button"}) and call cancel on that operation. JavaScript callers can supply an AbortSignal in request options. Cancellation cannot undo completed operations.
 
 The first hosted installed candidate (run 50363660643) processed one and two with both program.py and program.mjs. Each recorded eight completed steps and eleven operations in a real Electron session. This is historical evidence. Check the final pinned run before acceptance.
+
+## Structured inspection in 16.1
+
+Use the pinned browser and request dom and extract together. A positive dom.support probe alone establishes basic tree access. An older v1 peer can reject dom.data with UNSUPPORTED_METHOD. Handle CAPABILITY_DENIED by reviewing a fresh pairing. On STALE_ELEMENT discard the handle and reselect in an authorized document. Do not retry writes automatically.
+
+| Task | Python | JavaScript and TypeScript |
+|---|---|---|
+| Unique table | t = page.dom_one("visible:table") | const t = await page.domOne("visible:table") |
+| Preview | page.dom_data(t["ref"], offset=0) | await page.domData(t.ref, 0, {signal}) |
+| Check ambiguity | page.dom_count("button") | await page.domCount("button") |
+
+The typed DOMData result has kind, headers, records, count, merged, more and truncated. Preview at most 20 rows and 10 fields per page, 160 characters per field. Advance offset by returned rows only when more is true, rows are present and truncated is false. Stop at 499. A merged cell is emitted once. Repeated fields represent the largest matching sibling layout and require human verification. Counts of truncated data are lower bounds. A zero-row repeated result can indicate no group. Use the Inspector for reviewed export. SDK handles never authorize an interaction.
+
+Use up to four simple CSS parts separated by spaces or >. Combine a tag, #id, .class and safe equality attributes. Append &label=Search fixture or &text~i=run. The XPath subset includes //tag and //tag[@id='simple']. A final [2] picks the second result overall. Functions, arbitrary axes, script and value queries are excluded. Closed shadow trees, protected tabs and foreign documents remain restricted.
+
+The three fixture examples read dimensions, attributes, children, table cells and repeated tbody rows after waiting for asynchronous results. Supply two distinct records. Pass signal in Node request options or use browser.start("dom.read", {"op":"find","query":"button"}) and cancel the returned operation in Python. Completion can win a cancellation race. Always settle the result and close the session. Use program.py or program.mjs for reviewed saved plans.

@@ -8,6 +8,7 @@ import { error } from "./errors.js";
 import type { Method, Params, Result, ProtocolEvent } from "./generated.js";
 
 export type DOMQuery = Params<"dom.read">;
+export type DOMData = Result<"dom.data">;
 export type DOMNode = Result<"dom.read">["rows"][number];
 export type ElementInfo = Result<"element.info">;
 export interface Scan {
@@ -108,6 +109,9 @@ export class Page {
   }
   domFind(query: string, offset = 0, options?: RequestOptions) {
     return this.dom({ op: "find", query, offset }, options);
+  }
+  domData(ref: string, offset = 0, options?: RequestOptions) {
+    return this.request("dom.data", { ref, offset }, options);
   }
   async domOne(query: string, options?: RequestOptions): Promise<DOMNode> {
     const { rows, more } = await this.domFind(query, 0, options);

@@ -72,6 +72,20 @@ def main():
             field.fill(value)
             button.click()
             page.wait_for_text("Result " + value)
+        time.sleep(1.01)  # New 20-request quota window for the read batch.
+        table = page.dom_one("visible:table")
+        assert table["width"] > 0 and table["height"] > 0
+        assert isinstance(page.dom_attributes(table["ref"]), dict)
+        assert page.dom("children", ref=table["ref"])["rows"]
+        preview = page.dom_data(table["ref"])
+        assert (
+            preview["kind"] == "table"
+            and preview["records"]
+            and not preview["truncated"]
+        )
+        if len(records) >= 2:
+            group = page.dom_data(page.dom_one("visible:table > tbody")["ref"])
+            assert group["kind"] == "repeated" and group["count"] >= 2
         assert page.extract_links()
         tables = page.extract_tables()
         processed = list(

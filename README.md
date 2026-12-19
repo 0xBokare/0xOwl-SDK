@@ -96,3 +96,5 @@ MIT © 2026 0xBokare.
 Read the [Phase 15 API and sample guide](docs/phase15-acceptance.md) for typed locator queries and optional reviewed programs on the pinned browser.
 
 See [optional DOM inspection](docs/phase16-acceptance.md) for Python and TypeScript examples.
+
+Inspect visible collections through dom_data or domData with both dom and extract grants. See [DOM examples and limits](docs/phase16-acceptance.md#structured-inspection-in-161).

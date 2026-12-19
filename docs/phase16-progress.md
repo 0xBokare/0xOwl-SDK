@@ -4,7 +4,7 @@
 - [x] 16B–G shared DOM service, picker, safe details, search, frames and commands
 - [x] 16H negotiated SDK methods and installed checks
 - [x] 16I workspace and local fixture
-- [ ] 16J native, security, performance and distribution qualification
+- [x] 16J automated baseline at a3b9567 and 2e6e595. Physical acceptance remains open.
 
 Reuse elements.world and guarded send in a fixed isolated context. Keep control references and read-only node references distinct. Check the document and owner on every lookup. Preserve the gateway for all writes, with no new shell or evaluation channel. Use the existing workflow compiler, pairing service, protocol generator and installed fixture harness.
 
@@ -19,7 +19,7 @@ The timed workload opens and closes Explore twice per round, verifies the lazy r
 
 ## Recovery checkpoint
 
-SDK 976c54d passed installed package qualification and standard endurance. Extended run 50365511445 stopped in the 30-minute job after 38 completed rounds. A DOM query was rejected with BUSY during unneeded Inspector cleanup. The browser now releases owned resources only and the harness checks the active tab is idle after closing Explore. No action retry or assertion suppression. Regenerate the kit from the new pair and verify both timed jobs.
+19 December 2026 · historical failure, resolved by 2e6e595. SDK 976c54d passed installed package qualification and standard endurance. Extended run 50365511445 stopped in the 30-minute job after 38 completed rounds. A DOM query was rejected with BUSY during unneeded Inspector cleanup. The browser now releases owned resources only and the harness checks the active tab is idle after closing Explore. No action retry or assertion suppression. The subsequent timed results are recorded below.
 
 ## Phase 16.1 starting audit · 19 December 2026
 
@@ -43,3 +43,13 @@ The browser at a3b9567 and SDK at 2e6e595 passed 9 and 8 hosted checks. [Extende
 | N | Manual verification required | Inspect native captures on the new revisions |
 | O–R | Missing for new revisions | Regenerate pin, contracts, packages, kit, reports and check final CI |
 | Future phase | Deferred | Full visual workflow graph and unrestricted selectors remain outside this work |
+
+## 16.1 qualification checklist
+
+- [x] Typed DOMData, both clients and generated contract. Local generated contract test passed.
+- [x] Added installed fixture assertions for dimensions, child rows, attributes, repeated rows and structured tables. Preserve native saved-program and revocation checks.
+- [x] Added four comparison shards with the exact demo from 5c8e633 and unchanged client and discovery driver. The full current fixture workload runs first.
+- [ ] Verify final browser pin, installed clients, 30 and 60 minute jobs, artifacts and new checksums against the same revisions. See draft PR 6 for revision-specific results.
+- [ ] Physical Kali acceptance and independent reviews. Earlier startup confirmation applies to 14.4 only.
+
+Phase 17 remains on hold until the automated qualification record is complete and the maintainer has reviewed outstanding manual checks.

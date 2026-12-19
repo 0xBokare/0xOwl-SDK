@@ -208,6 +208,7 @@
                   "data.extractTable",
                   "workflow.support",
                   "dom.support",
+                  "dom.data",
                   "dom.read",
                   "dom.style",
                   "dom.accessibility",
@@ -709,6 +710,7 @@
                   "data.extractTable",
                   "workflow.support",
                   "dom.support",
+                  "dom.data",
                   "dom.read",
                   "dom.style",
                   "dom.accessibility",
@@ -1186,6 +1188,7 @@
             "data.extractTable",
             "workflow.support",
             "dom.support",
+            "dom.data",
             "dom.read",
             "dom.style",
             "dom.accessibility",
@@ -1653,6 +1656,7 @@
                       "data.extractTable",
                       "workflow.support",
                       "dom.support",
+                      "dom.data",
                       "dom.read",
                       "dom.style",
                       "dom.accessibility",
@@ -3286,6 +3290,88 @@
         "required": [
           "version",
           "pageSize"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dom.data": {
+      "capability": "extract",
+      "kind": "read",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 499
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "table",
+              "list",
+              "repeated"
+            ]
+          },
+          "headers": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          "records": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "merged": {
+            "type": "boolean"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "kind",
+          "headers",
+          "records",
+          "merged",
+          "truncated",
+          "more",
+          "count"
         ],
         "additionalProperties": false
       }
