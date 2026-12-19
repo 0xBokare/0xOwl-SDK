@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "name": "Wait for results",
+  "origin": "http://127.0.0.1:8765",
+  "limits": {
+    "steps": 50,
+    "iterations": 20,
+    "ms": 60000
+  },
+  "steps": [
+    {
+      "action": "wait",
+      "when": {
+        "is": "text",
+        "value": "Processed"
+      },
+      "timeoutMs": 5000
+    }
+  ],
+  "description": "Submit a sample within five seconds.",
+  "inputs": []
+}

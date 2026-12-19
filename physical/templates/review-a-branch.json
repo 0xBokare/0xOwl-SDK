@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "name": "Review a branch",
+  "origin": "http://127.0.0.1:8765",
+  "limits": {
+    "steps": 50,
+    "iterations": 20,
+    "ms": 60000
+  },
+  "steps": [
+    {
+      "action": "if",
+      "when": {
+        "is": "visible",
+        "target": {
+          "role": "button",
+          "name": "Run fixture"
+        }
+      },
+      "then": [
+        {
+          "action": "log"
+        }
+      ],
+      "otherwise": [
+        {
+          "action": "stop"
+        }
+      ],
+      "breakpoint": true
+    }
+  ],
+  "description": "Pause on a visible control and step through the condition.",
+  "inputs": []
+}

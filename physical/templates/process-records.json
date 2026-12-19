@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "name": "Process records",
+  "origin": "http://127.0.0.1:8765",
+  "limits": {
+    "steps": 50,
+    "iterations": 20,
+    "ms": 60000
+  },
+  "steps": [
+    {
+      "action": "forEach",
+      "as": "row",
+      "count": 2,
+      "value": {
+        "literal": [
+          "one",
+          "two"
+        ]
+      },
+      "steps": [
+        {
+          "action": "fill",
+          "target": {
+            "role": "textbox",
+            "name": "Search fixture"
+          },
+          "value": {
+            "from": "row"
+          }
+        },
+        {
+          "action": "click",
+          "target": {
+            "role": "button",
+            "name": "Run fixture"
+          }
+        },
+        {
+          "action": "wait",
+          "when": {
+            "is": "text",
+            "value": "Processed"
+          },
+          "timeoutMs": 5000
+        }
+      ]
+    },
+    {
+      "action": "wait",
+      "when": {
+        "is": "text",
+        "value": "Result two"
+      },
+      "timeoutMs": 5000
+    }
+  ],
+  "description": "On a fresh local demo, approve two submissions.",
+  "inputs": []
+}

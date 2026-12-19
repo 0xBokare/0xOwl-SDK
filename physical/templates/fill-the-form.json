@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "name": "Fill the form",
+  "origin": "http://127.0.0.1:8765",
+  "limits": {
+    "steps": 50,
+    "iterations": 20,
+    "ms": 60000
+  },
+  "steps": [
+    {
+      "action": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "Search fixture"
+      },
+      "value": {
+        "from": "sample"
+      }
+    },
+    {
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "Run fixture"
+      }
+    },
+    {
+      "action": "wait",
+      "when": {
+        "is": "text",
+        "value": "Processed"
+      },
+      "timeoutMs": 5000
+    }
+  ],
+  "description": "Supply one alphanumeric sample and approve each write.",
+  "inputs": [
+    "sample"
+  ]
+}

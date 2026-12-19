@@ -15,3 +15,9 @@ React Flow offers general handles, viewport and selection support, but requires 
 The browser accepts at most 64 KiB, 30 steps, four levels, 20 iterations per loop, 100 expanded steps, 100 operations, 100 aggregate iterations and 90 seconds. Layout, undo, selection and annotations are editor concerns. Runtime values stay out of saved definitions. Live progress comes from the executor. Authorization is never a graph attribute.
 
 Resume on phase-17/visual-automation-studio and phase-17/automation-studio-sdk. Verify git status, the latest draft PR checks and protocol pin before accepting any candidate. Outstanding work at this checkpoint includes editor implementation, insertion regression, Studio verification, SDK alignment and packaging.
+
+## 17I–L · Installed clients and endurance
+
+Browser implementation history lives in its Phase 17 progress log. This SDK branch reuses the negotiated v2 operations. Added an installed TypeScript walkthrough, two dataset formats, ten template copies plus one dataset example, an extended demo and Studio lifecycle measurements. See protocol/pin.json for the exact browser source. Local checks passed for build, generated contract cases, templates and strict example compilation. Hosted run counts and archive checks require separate verification on the final push.
+
+Resume by comparing the draft head, pin and browser source. Check all four workflows for push and pull request. Inspect memory.json for actual cycle counts and cleanup. Rebuild the kit from matching Actions artifacts only. Physical acceptance remains open.

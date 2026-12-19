@@ -89,3 +89,14 @@ Repeat with Explore docked and floating, then detach it and return to the main w
 Find visible:table and confirm the synthetic headers. After processing two records, find visible:table > tbody and inspect the inferred pair. Select the North and South list, inspect Data and choose a field. Check preview before confirming each export. Use Watch on the delayed output, toggle updates and trigger the delay. Verify that detached nodes cannot be inserted. Close the test browser before recording results.
 
 Run `python3 accept.py --manual` from the extracted kit. Enter p for verified, f for failed or s for untested. Keep the generated local JSON and text files separate from the kit. The report never certifies untested items.
+
+## Phase 17 · Studio
+
+Follow automation-studio.md for the visual tutorial. Inspect templates before importing. For local-dataset.json bind data/records.csv or data/records.json to records, keep both rows and inspect the masked events. Run the saved records example separately. After installing the TypeScript tools above, compile and run the third client from the same project directory with a fresh document and pairing.
+
+```bash
+./node_modules/.bin/tsc --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck studio.mts
+node studio.mjs "$socket" "$instance" "$workflow"
+```
+
+Check typescript-program.json and the two rows. Record each outcome separately. Close clients and disable the server when finished.
