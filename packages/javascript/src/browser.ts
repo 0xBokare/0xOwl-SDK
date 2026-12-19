@@ -7,6 +7,9 @@ import {
 import { error } from "./errors.js";
 import type { Method, Params, Result, ProtocolEvent } from "./generated.js";
 
+export type DOMQuery = Params<"dom.read">;
+export type DOMData = Result<"dom.data">;
+export type DOMNode = Result<"dom.read">["rows"][number];
 export type ElementInfo = Result<"element.info">;
 export interface Scan {
   elements: readonly Element[];
@@ -98,6 +101,48 @@ export class Browser {
   }
 }
 export class Page {
+  domSupport(options?: RequestOptions) {
+    return this.request("dom.support", {}, options);
+  }
+  dom(params: DOMQuery = { op: "inspect" }, options?: RequestOptions) {
+    return this.request("dom.read", params, options);
+  }
+  domFind(query: string, offset = 0, options?: RequestOptions) {
+    return this.dom({ op: "find", query, offset }, options);
+  }
+  domData(ref: string, offset = 0, options?: RequestOptions) {
+    return this.request("dom.data", { ref, offset }, options);
+  }
+  async domOne(query: string, options?: RequestOptions): Promise<DOMNode> {
+    const { rows, more } = await this.domFind(query, 0, options);
+    if (more || rows.length > 1) throw error("AMBIGUOUS_ELEMENT");
+    if (!rows[0]) throw error("ELEMENT_NOT_FOUND");
+    return rows[0];
+  }
+  async domCount(
+    query: string,
+    options?: RequestOptions,
+  ): Promise<number | null> {
+    const { rows, more } = await this.domFind(query, 0, options);
+    return more ? null : rows.length;
+  }
+  async domAttributes(
+    ref: string,
+    options?: RequestOptions,
+  ): Promise<Record<string, string>> {
+    const { rows } = await this.dom({ op: "inspect", ref }, options);
+    if (!rows[0]) throw error("ELEMENT_NOT_FOUND");
+    return Object.fromEntries(rows[0].attributes.map((a) => [a.key, a.value]));
+  }
+  domStyle(ref: string, options?: RequestOptions) {
+    return this.request("dom.style", { ref }, options);
+  }
+  domAccessibility(ref: string, options?: RequestOptions) {
+    return this.request("dom.accessibility", { ref }, options);
+  }
+  domHighlight(ref: string, options?: RequestOptions) {
+    return this.request("dom.highlight", { ref }, options);
+  }
   constructor(private readonly browser: Browser) {}
   request<M extends Method>(
     method: M,

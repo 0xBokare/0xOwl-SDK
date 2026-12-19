@@ -6,6 +6,9 @@ from typing import Any, Callable, Iterator, Sequence
 from .client import Client, Operation, hidden_pair
 from .errors import error
 from .types import (
+    DOMPage,
+    DOMNode,
+    DOMData,
     ActionResult,
     Capability,
     Direction,
@@ -120,6 +123,51 @@ class Scan:
 
 
 class Page:
+    def dom_support(self) -> dict[str, int]:
+        return self._req("dom.support")
+
+    def dom(
+        self, op: str = "inspect", *, ref: str | None = None, query: str | None = None, offset: int = 0
+    ) -> DOMPage:
+        """Read one bounded page. Reuse references only within this document and pairing."""
+        if op in ("style", "accessibility", "highlight"):
+            if not ref or query is not None or offset:
+                raise error("INVALID_REQUEST")
+            return self._req("dom." + op, {"ref": ref})
+        params: dict[str, Any] = {"op": op, "offset": offset}
+        if ref is not None:
+            params["ref"] = ref
+        if query is not None:
+            params["query"] = query
+        return self._req("dom.read", params)
+
+    def dom_data(self, ref: str, *, offset: int = 0) -> DOMData:
+        """Preview visible data with both dom and extract grants. Check more and truncated."""
+        return self._req("dom.data", {"ref": ref, "offset": offset})
+
+    def dom_one(self, query: str) -> DOMNode:
+        result = self.dom_find(query)
+        if result["more"] or len(result["rows"]) > 1:
+            raise error("AMBIGUOUS_ELEMENT")
+        if not result["rows"]:
+            raise error("ELEMENT_NOT_FOUND")
+        return result["rows"][0]
+
+    def dom_count(self, query: str) -> int | None:
+        """Return None if the bounded snapshot cannot establish an exact count."""
+        result = self.dom_find(query)
+        return None if result["more"] else len(result["rows"])
+
+    def dom_attributes(self, ref: str) -> dict[str, str]:
+        rows = self.dom("inspect", ref=ref)["rows"]
+        if not rows:
+            raise error("ELEMENT_NOT_FOUND")
+        row = rows[0]
+        return {a["key"]: a["value"] for a in row["attributes"]}
+
+    def dom_find(self, query: str, *, offset: int = 0) -> DOMPage:
+        return self.dom("find", query=query, offset=offset)
+
     def __init__(self, browser: Browser):
         self._browser = browser
 

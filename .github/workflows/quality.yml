@@ -1,9 +1,9 @@
 name: SDK quality and dependency audit
 on:
   push:
-    branches: [phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
+    branches: [phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding]
   pull_request:
-    branches: [phase-14.4/memory-stability, main, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding, phase-14.3/sdk-qualification]
+    branches: [phase-15/workflow-sdk, phase-14.4/memory-stability, main, phase-14/sdk-foundation, phase-14.1/bowl-sdk-rebranding, phase-14.3/sdk-qualification]
 permissions:
   contents: read
 jobs:

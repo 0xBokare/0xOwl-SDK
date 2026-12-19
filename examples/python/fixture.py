@@ -35,7 +35,17 @@ def main():
         socket_path,
         instance,
         label="Installed Python SDK",
-        capabilities=["metadata", "discover", "interact", "extract", "events"],
+        capabilities=[
+            "metadata",
+            "discover",
+            "interact",
+            "extract",
+            "events",
+            "dom",
+            "styles",
+            "accessibility",
+            "highlight",
+        ],
         credential_provider=provider,
     ) as browser:
         page = browser.authorized_tab()
@@ -47,6 +57,11 @@ def main():
             raise RuntimeError("Controlled fixture required")
         print("PYTHON_TITLE", page.title(), flush=True)
         browser.subscribe()
+        assert page.dom_support()["version"] == 1
+        node = page.dom_find("body")["rows"][0]
+        assert node["tag"] == "body" and page.dom("style", ref=node["ref"])["details"]
+        assert page.dom("accessibility", ref=node["ref"])["details"]
+        page.dom("highlight", ref=node["ref"])
         assert browser.workflow_support()["version"] == 2
         assert page.locator("Search fixture", "textbox").count() == 1
         scan = page.scan()
@@ -57,6 +72,33 @@ def main():
             field.fill(value)
             button.click()
             page.wait_for_text("Result " + value)
+        time.sleep(1.01)  # New 20-request quota window for the read batch.
+        table = page.dom_one("visible:table")
+        assert table["width"] > 0 and table["height"] > 0
+        assert isinstance(page.dom_attributes(table["ref"]), dict)
+        assert page.dom("children", ref=table["ref"])["rows"]
+        preview = page.dom_data(table["ref"])
+        assert (
+            preview["kind"] == "table"
+            and preview["records"]
+            and not preview["truncated"]
+        )
+        if len(records) >= 2:
+            group = page.dom_data(page.dom_one("visible:table > tbody")["ref"])
+            assert group["kind"] == "repeated" and group["count"] >= 2
+        assert page.dom_count("visible:th") == 2
+        try:
+            page.dom_attributes("expired-demo-handle")
+            raise AssertionError("Stale reference accepted")
+        except BowlError as exc:
+            assert exc.code == "STALE_ELEMENT"
+        pending = browser.start("dom.read", {"op": "find", "query": "visible:th"})
+        pending.cancel()
+        try:
+            assert len(pending.result()["rows"]) == 2  # Completion can win.
+        except OperationCancelledError:
+            pass
+        time.sleep(1.01)  # Reserve a new quota window for extraction and cancellation.
         assert page.extract_links()
         tables = page.extract_tables()
         processed = list(
@@ -64,7 +106,11 @@ def main():
                 row[0]
                 for table in tables
                 for row in table
-                if len(row) >= 2 and row[1] == "Processed"
+                if len(row) >= 2
+                and row[1] == "Processed"
+                and row[0].isascii()
+                and row[0].isalnum()
+                and len(row[0]) <= 24
             )
         )
         assert all(v in processed for v in records)

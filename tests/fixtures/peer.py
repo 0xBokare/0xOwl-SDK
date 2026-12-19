@@ -75,6 +75,8 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
                             "instance": q["params"]["instance"],
                         },
                     )
+                elif scenario == "legacy" and m.startswith("dom."):
+                    fail(q, "UNSUPPORTED_METHOD")
                 elif m == "protocol.info":
                     result(
                         q,

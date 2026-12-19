@@ -28,7 +28,17 @@ try {
     socketPath,
     instance,
     label: "Installed Node SDK",
-    capabilities: ["metadata", "discover", "interact", "extract", "events"],
+    capabilities: [
+      "metadata",
+      "discover",
+      "interact",
+      "extract",
+      "events",
+      "dom",
+      "styles",
+      "accessibility",
+      "highlight",
+    ],
     ...(process.stdin.isTTY ? {} : { credentialProvider: pipeCode }),
   });
   const page = browser.authorizedTab();
@@ -39,6 +49,16 @@ try {
     throw Error("Controlled fixture required");
   console.log(prefix + "_TITLE", await page.title());
   await browser.subscribe();
+  const node = (await page.domFind("body")).rows[0];
+  if (
+    (await page.domSupport()).version !== 1 ||
+    !node ||
+    node.tag !== "body" ||
+    !(await page.domStyle(node.ref)).details.length ||
+    !(await page.domAccessibility(node.ref)).details.length
+  )
+    throw Error("DOM inspection failed");
+  await page.domHighlight(node.ref);
   const query = page.locator("Search fixture", { role: "textbox" });
   if (
     (await browser.workflowSupport()).version !== 2 ||
@@ -54,13 +74,54 @@ try {
     await button.click();
     await page.waitForText("Result " + value);
   }
+  // Start the read batch in a fresh 20-request quota window.
+  await new Promise((resolve) => setTimeout(resolve, 1010));
+  const table = await page.domOne("visible:table");
+  await page.domAttributes(table.ref);
+  const children = await page.dom({ op: "children", ref: table.ref });
+  const preview = await page.domData(table.ref);
+  const group = await page.domData(
+    (await page.domOne("visible:table > tbody")).ref,
+  );
+  if (
+    !table.width ||
+    !table.height ||
+    !children.rows.length ||
+    preview.kind !== "table" ||
+    !preview.records.length ||
+    preview.truncated ||
+    group.kind !== "repeated" ||
+    group.count < 2
+  )
+    throw Error("Incomplete fixture preview");
+  if ((await page.domCount("visible:th")) !== 2)
+    throw Error("Expected two headers");
+  try {
+    await page.domAttributes("expired-demo-handle");
+    throw Error("Stale reference accepted");
+  } catch (e) {
+    if (!(e instanceof BowlError) || e.code !== "STALE_ELEMENT") throw e;
+  }
+  const control = new AbortController();
+  const pending = page.domFind("visible:th", 0, { signal: control.signal });
+  control.abort();
+  try {
+    if ((await pending).rows.length !== 2)
+      throw Error("Incomplete response before cancellation");
+  } catch (e) {
+    if (!(e instanceof OperationCancelledError)) throw e;
+  }
+  // Reserve a new quota window for extraction and cancellation.
+  await new Promise((resolve) => setTimeout(resolve, 1010));
   if (!(await page.extractLinks()).length) throw Error("Missing fixture links");
   const tables = await page.extractTables(),
     processed = [
       ...new Set(
         tables
           .flat()
-          .filter((r) => r[1] === "Processed")
+          .filter(
+            (r) => r[1] === "Processed" && /^[a-zA-Z0-9]{1,24}$/.test(r[0]),
+          )
           .map((r) => r[0]),
       ),
     ];

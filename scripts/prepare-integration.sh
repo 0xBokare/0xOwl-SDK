@@ -9,6 +9,7 @@ tgz=$(find "$retrieved/javascript" -name '*.tgz' -print -quit)
 python3 -m venv "$project/external/.venv"
 "$project/external/.venv/bin/pip" download --only-binary=:all: --dest "$project/wheelhouse" "$wheel"
 "$project/external/.venv/bin/pip" install --no-index --find-links "$project/wheelhouse" "$wheel"
+cp "$root/examples/python/program.py" "$root/examples/javascript/program.mjs" "$root/physical/reviewed-records.json" "$root/physical/demo/index.html" "$project/external/"
 cp "$root/examples/python/fixture.py" "$root/examples/javascript/fixture.mjs" "$root/examples/typescript/fixture.mts" "$project/"
 cp "$project/fixture.py" "$project/fixture.mjs" "$project/external/"
 cp "$root/tests/fixtures/navigation.py" "$root/tests/fixtures/navigation.mjs" "$project/external/"
