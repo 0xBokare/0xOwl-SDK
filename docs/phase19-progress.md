@@ -15,3 +15,5 @@ Added offline summaries, installed-package parity and timed diagnostic workloads
 ## Additional lifecycle verification
 
 Pinned browser 925580c. The generated contract check passed. Each timed round now also requires ten synthetic warning deliveries, redaction, return to the initial console listener count and sampler shutdown. Verify the exact-head workload artifacts before sign-off.
+
+Re-pinned 5a8c995 after browser screenshot and stability path fixes. The first installed three-language comparison on 6d0778a passed. The generated contract check passed on the new pin. Repeat all hosted qualification before using the new artifacts.
