@@ -6,9 +6,9 @@ Phase 20 uses the exact browser revision and generated schema hashes in [pin.jso
 | Component | Pin |
 |---|---|
 | Browser | Bowl 0.0.1 |
-| Browser revision | d09bd705c0c93a8d31ef83e8e81932c9755752ef |
+| Browser revision | e6385e74e61759836f00cf30532e6a0e09e864ac |
 | Protocol | 1 experimental |
-| Schema SHA-256 | edd26a5d6e588577fc94b155cc1d271633fc2cd6d9fbbf7c867987e4ae5c0eb7 |
+| Schema SHA-256 | 3db4d35893d404ff33de5c55bf32aa4d868ba0152d254958e4a28a57280d20ab |
 | Historical pre-Bowl browser artifact SHA-256 | bb614bf5a701a6fdea99b4c2a81c5191dda51c9e1cd1bb8184fda34f5e0f9f7e |
 | Platform | Linux x64 |
 | SDK | 0.0.1 unreleased |

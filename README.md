@@ -16,6 +16,7 @@ Official independent Python and Node.js client libraries for the **experimental*
 ## Status
 
 **Internal alpha freeze.** [Qualification and limitations](docs/phase20-acceptance.md) · [Physical testing](physical/README.md) · [API](docs/api.md)
+Browser source for this candidate is [e6385e7](https://github.com/0xBokare/zero-brouser/commit/e6385e74e61759836f00cf30532e6a0e09e864ac). Check the full SHA in protocol/pin.json before pairing.
 
 Install the local wheel in a fresh virtual environment with `python -m pip install ./bowl_sdk-0.0.1-py3-none-any.whl`. Use `npm install ./bowl-sdk-0.0.1.tgz` in a separate Node project. TypeScript callers can follow [the compiled example](examples/typescript/fixture.mts).
 
