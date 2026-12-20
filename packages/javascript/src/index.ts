@@ -44,3 +44,4 @@ export type {
 } from "./generated.js";
 export const version = "0.0.1";
 export * from "./extensions.js";
+export * from "./diagnostics.js";
