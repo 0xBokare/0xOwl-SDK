@@ -14,6 +14,8 @@ def check(names,read):
         p=PurePosixPath(name)
         assert not p.is_absolute() and ".." not in p.parts, "unsafe archive path"
         assert not any(x in p.parts for x in ("node_modules",".venv","tests","__pycache__",".git")), name
+    ext=[n for n in names if n.endswith("/extension-schema.json")]
+    assert len(ext)==1 and read(ext[0])==(root/"extension-schema.json").read_bytes()
     schema=[n for n in names if n.endswith("/protocol-v1-schema.json")]
     manifest=[n for n in names if n.endswith("/protocol-v1-manifest.json")]
     assert len(schema)==1 and len(manifest)==1

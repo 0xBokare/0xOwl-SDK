@@ -537,6 +537,43 @@ module.exports = async (ctx) => {
       data.studio.push(timing);add("studioCycles");add("studioEdits",5);add("studioUndoRedo");add("studioValidations");
     }
   }
+  async function extensionCycle() {
+    data.stage = "extensions";
+    data.extensionTimings ??= [];
+    const start = performance.now();
+    await layout({action:"tool",tool:"extensions"});
+    await until(()=>ui('document.querySelectorAll(".extension-workspace .library-row").length===9'),"extension catalog");
+    const catalogMs = performance.now()-start;
+    const open = performance.now();
+    await ui(`document.querySelector('[aria-label="Developer mode"]').click()`);
+    await until(()=>ui('!!document.querySelector(".extension-author")'),"author");
+    const studioMs = performance.now()-open;
+    const check = performance.now();
+    await ui('document.querySelector(".extension-author .primary").click()');
+    await until(()=>ui('document.querySelector(".extension-author output").textContent.includes("Valid for this version")'),"validate extension");
+    const validationMs = performance.now()-check;
+    await settings();
+    await until(()=>ui('!document.querySelector(".extension-workspace")'),"extension closed");
+    const id = "zero.page-information";
+    const a = performance.now();
+    const pending = await command("extension install "+id);
+    await command(pending.command);
+    await command("extension enable "+id);
+    const installMs = performance.now()-a;
+    const executionMs = [];
+    for(let run=0;run<5;run++){
+      const plan=await command("extension prepare "+id);
+      const b=performance.now();
+      const result=await command(plan.command);
+      assert.equal(result.status.status,"completed");
+      executionMs.push(performance.now()-b);
+      add("extensionExecutions");
+    }
+    await command("extension disable "+id);
+    await command("extension remove "+id);
+    data.extensionTimings.push({catalogMs,studioMs,validationMs,installMs,executionMs});
+    add("extensionCycles");
+  }
   async function cycle(i) {
     data.stage = "browsing";
     await browse();
@@ -545,6 +582,7 @@ module.exports = async (ctx) => {
     await programs();
     await inspectDocument();
     await studio();
+    await extensionCycle();
     await permission();
     await exercise("sdk");
     data.stage = "project";

@@ -19,5 +19,6 @@ mkdir "$dest/examples"
 cp examples/python/*.py examples/javascript/*.mjs "$dest/examples/"
 cp examples/typescript/fixture.mts "$dest/examples/typed.mts"
 cp examples/typescript/studio.mts "$dest/examples/studio.mts"
+cp examples/typescript/extension.mts "$dest/examples/typed-extension.mts"
 printf 'browser %s\nsdk %s\n' "$pin" "$(git rev-parse HEAD)" > "$dest/REVISIONS"
 (cd "$dest"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS; sha256sum -c SHA256SUMS)

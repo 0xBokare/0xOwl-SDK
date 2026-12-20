@@ -19,7 +19,23 @@ cp "$project/fixture.mts" "$project/external/typed.mts"
 (cd "$project/external"; npm init -y >/dev/null; npm install --ignore-scripts --no-audit "$tgz")
 cp "$root/packages/javascript/package.json" "$root/packages/javascript/package-lock.json" "$project/tools/"
 npm ci --prefix "$project/tools"
-node "$project/tools/node_modules/typescript/bin/tsc" --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --typeRoots "$project/tools/node_modules/@types" "$project/external/typed.mts" "$project/external/studio.mts"
+cp "$root/examples/python/extension.py" "$root/examples/javascript/extension.mjs" "$project/external/"
+cp "$root/examples/typescript/extension.mts" "$project/external/typed-extension.mts"
+node "$project/tools/node_modules/typescript/bin/tsc" --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --typeRoots "$project/tools/node_modules/@types" "$project/external/typed.mts" "$project/external/studio.mts" "$project/external/typed-extension.mts"
+(
+  cd "$project/external"
+  outputs=$(mktemp -d)
+  .venv/bin/python extension.py >"$outputs/py.json"
+  node extension.mjs >"$outputs/js.json"
+  node typed-extension.mjs >"$outputs/ts.json"
+  cmp "$outputs/py.json" "$outputs/js.json"
+  cmp "$outputs/py.json" "$outputs/ts.json"
+  cmp "$outputs/py.json" "$root/physical/extensions/local-demo.json"
+  .venv/bin/bowl-ext test "$outputs/py.json"
+  .venv/bin/bowl-ext build "$outputs/py.json" -o "$outputs/built.json"
+  cmp "$outputs/built.json" "$outputs/py.json"
+  echo EXT_AUTHORING_PASS
+)
 test -f "$project/external/typed.mjs"
 test -f "$project/external/studio.mjs"
 echo SDK_TYPESCRIPT_INSTALLED_DECLARATIONS_PASS

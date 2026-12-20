@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "name": "Count buttons",
+  "origin": "http://127.0.0.1:8765",
+  "limits": {
+    "steps": 5,
+    "iterations": 1,
+    "ms": 60000
+  },
+  "steps": [
+    {
+      "action": "extension",
+      "extensionId": "local.demo",
+      "version": "1.0.0",
+      "digest": "ae61d58dd4eb07f61aa5d5334ec6ee7dc76c6d0d6de2ab11056b7bc716318d32",
+      "as": "count"
+    },
+    {
+      "action": "assert",
+      "when": {
+        "left": {
+          "from": "count"
+        },
+        "op": "gt",
+        "right": {
+          "literal": 0
+        }
+      }
+    }
+  ]
+}

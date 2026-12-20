@@ -1,0 +1,23 @@
+{
+  "appVersion": "0.0.1",
+  "author": "Local developer",
+  "category": "developer",
+  "description": "Inspect a synthetic fixture",
+  "entry": {
+    "steps": [
+      {
+        "action": "roleCount",
+        "role": "button"
+      }
+    ],
+    "type": "declarative"
+  },
+  "id": "local.demo",
+  "license": "MIT",
+  "manifestVersion": 2,
+  "name": "Local example",
+  "permissions": [
+    "page.read"
+  ],
+  "version": "1.0.0"
+}
