@@ -70,6 +70,14 @@ export function validateExtension(input: unknown): ExtensionDefinition {
     (!b || n(b[1]) > n(rules.appVersion) || n(b[2]) <= n(rules.appVersion))
   )
     throw Error("Incompatible browser");
+  if (
+    m.name.length > 100 ||
+    m.author.length > 100 ||
+    m.description.length > 500 ||
+    (m.license?.length ?? 0) > 48 ||
+    m.entry.steps.some((s) => (s.value?.length ?? 0) > 200)
+  )
+    throw Error("Text exceeds browser limit");
   const needed = new Set<string>();
   let data = false;
   for (const x of m.entry.steps) {

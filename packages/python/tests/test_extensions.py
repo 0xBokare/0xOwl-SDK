@@ -27,6 +27,7 @@ class Extensions(unittest.TestCase):
             dict(appVersion="9.0.0"),
             dict(permissions=["data.export"]),
             dict(code="script"),
+            dict(name="😀" * 51),
             dict(name="misleading\u202e"),
             dict(manifestVersion=1),
         ]:

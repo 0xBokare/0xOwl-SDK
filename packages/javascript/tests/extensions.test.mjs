@@ -19,6 +19,7 @@ test("strict local definitions", () => {
     { appVersion: "9.0.0" },
     { permissions: ["data.export"] },
     { code: "script" },
+    { name: "😀".repeat(51) },
     { name: "misleading\u202e" },
     { manifestVersion: 1 },
   ])

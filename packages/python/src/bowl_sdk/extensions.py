@@ -23,6 +23,8 @@ def operation(action: str, **options: Any) -> Manifest:
 
 
 def create_extension(identifier: str, steps: list[Manifest]) -> Manifest:
+    if any(s.get("action") not in RULES["scopes"] for s in steps):
+        raise ValueError("Unknown operation")
     return validate_extension(
         {
             "manifestVersion": 2,
@@ -70,6 +72,13 @@ def validate_extension(m: Manifest) -> Manifest:
                 safe(v)
 
     safe(m)
+    # Chromium and Zod measure these bounds in UTF-16 code units.
+    for key, limit in (("name", 100), ("author", 100), ("description", 500), ("license", 48)):
+        if len(m.get(key, "").encode("utf-16-le")) > limit * 2:
+            raise ValueError("Text exceeds browser limit")
+    for step in m["entry"]["steps"]:
+        if len(step.get("value", "").encode("utf-16-le")) > 400:
+            raise ValueError("Filter exceeds browser limit")
     needed = set()
     data = False
     for s in m["entry"]["steps"]:
