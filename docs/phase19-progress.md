@@ -11,3 +11,7 @@ The SDK has paired workflow status and DOM accessibility methods. Add offline su
 ## 19K–O
 
 Added offline summaries, installed-package parity and timed diagnostic workloads. Four targeted tests passed. Browser revision in protocol/pin.json. Regenerated protocol v1 with unchanged schema and passed the generated contract test. Check the draft for exact head results before claiming hosted qualification. Resume by checking the pin, installed parity, memory-30 and memory-60 artifacts, then build the private kit. Physical verification and independent reviews remain open.
+
+## Additional lifecycle verification
+
+Pinned browser 925580c. The generated contract check passed. Each timed round now also requires ten synthetic warning deliveries, redaction, return to the initial console listener count and sampler shutdown. Verify the exact-head workload artifacts before sign-off.

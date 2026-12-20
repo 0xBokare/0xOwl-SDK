@@ -600,21 +600,35 @@ module.exports = async (ctx) => {
     await ui('Array.from(document.querySelectorAll(".diagnostics button")).find(b=>b.textContent.trim()==="Performance").click()');
     await until(()=>ui('!!document.querySelector(".diagnostics [data-diagnostic=Performance]")'),"performance");
     const performanceMs = performance.now()-open;
+    const listeners = guest.listenerCount("console-message");
+    await command("console clear");
     await command("diagnostics start");
     await command("performance start 2");
     try {
+      const eventStart = performance.now();
+      await guest.executeJavaScript("for(let i=0;i<10;i++){console.warn('SYNTHETIC_DIAGNOSTIC_PRIVATE')}true");
+      const seen=await until(async()=>{
+        const batch=await command("console warnings");
+        return batch.events.filter(e=>e.source==="console").reduce((n,e)=>n+e.count,0)>=10 && batch;
+      },"bounded warning delivery");
+      const eventBatchMs=performance.now()-eventStart;
+      assert(!JSON.stringify(seen).includes("SYNTHETIC_DIAGNOSTIC_PRIVATE"));
+      add("diagnosticEvents",10);
       await command("performance overview");
       await command("diagnostics refresh");
       const before = performance.now();
       const preview = await command("report preview");
       assert.equal(preview.report.format,"bowl-diagnostics");
-      data.diagnosticTimings.push({networkMs,securityMs,performanceMs,reportMs:performance.now()-before});
+      data.diagnosticTimings.push({networkMs,securityMs,performanceMs,eventBatchMs,reportMs:performance.now()-before});
     } finally {
       await command("performance stop");
       await command("diagnostics stop");
       await command("network clear");
     }
-    assert.equal((await command("diagnostics status")).observing,false);
+    const settled=await command("diagnostics status");
+    assert.equal(settled.observing,false);
+    assert.equal(settled.sampling,false);
+    assert.equal(guest.listenerCount("console-message"),listeners);
     await settings();
     await until(()=>ui('!document.querySelector(".diagnostics")'),"diagnostics closed");
     add("diagnosticCycles");
