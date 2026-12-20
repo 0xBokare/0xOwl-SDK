@@ -1,9 +1,9 @@
 name: Installed SDK endurance
 on:
   push:
-    branches: [phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
+    branches: [phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
   pull_request:
-    branches: [phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.1/bowl-sdk-rebranding, phase-14.3/sdk-qualification]
+    branches: [phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.1/bowl-sdk-rebranding, phase-14.3/sdk-qualification]
 permissions:
   contents: read
 jobs:
