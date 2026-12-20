@@ -15,3 +15,5 @@ Offline authoring from the browser schema. Local PASS for three Python and three
 ## 18K through 18M
 
 The installed package job compares output across Python, JavaScript, TypeScript and bowl-ext, including the exact fixture. Inventory checks require a byte-identical extension schema in all three packages. Timed jobs retain the existing workload and add Manager, Studio validation, installation, five reviewed reads, disable and removal per round. Use the authoring tutorial and physical checklist. Recover by checking draft #8 for exact revision outcomes before rebuilding. Never reuse memory evidence after repinning.
+
+Repinned after synchronized Studio form, redacted export and packaged lifecycle coverage. Python and JS now enforce UTF-16 metadata limits consistently. Repeated three Python and three Node authoring tests and generated contract check locally (PASS). Recheck hosted results on this revision.
