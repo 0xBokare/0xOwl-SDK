@@ -574,6 +574,51 @@ module.exports = async (ctx) => {
     data.extensionTimings.push({catalogMs,studioMs,validationMs,installMs,executionMs});
     add("extensionCycles");
   }
+  async function diagnosticsCycle() {
+    data.stage = "diagnostics";
+    data.diagnosticTimings ??= [];
+    assert.equal(new URL(guest.getURL()).origin, origin);
+    const start = performance.now();
+    await layout({action:"tool",tool:"network"});
+    await until(()=>ui('!!document.querySelector(".network-workspace")'),"network");
+    const networkMs = performance.now()-start;
+    await command("network clear");
+    await command("network start");
+    try {
+      await guest.executeJavaScript(`Promise.all(Array.from({length:5},(_,i)=>fetch('/diagnostics?i='+i,{cache:'no-store'}).then(r=>r.text()))).then(()=>true)`);
+      await until(async()=> (await command("network list")).filter(r=>r.type==="Fetch" && r.state==="finished").length>=5,"five local requests");
+      add("diagnosticRequests",5);
+    } finally { await command("network stop"); }
+    assert.equal((await command("network status")).mode,"stopped");
+    const security = performance.now();
+    await layout({action:"tool",tool:"security"});
+    await until(()=>ui('!!document.querySelector(".security-workspace .security-json")'),"security evidence");
+    const securityMs = performance.now()-security;
+    const open = performance.now();
+    await layout({action:"tool",tool:"diagnostics"});
+    await until(()=>ui('!!document.querySelector(".diagnostics")'),"diagnostics");
+    await ui('Array.from(document.querySelectorAll(".diagnostics button")).find(b=>b.textContent.trim()==="Performance").click()');
+    await until(()=>ui('!!document.querySelector(".diagnostics [data-diagnostic=Performance]")'),"performance");
+    const performanceMs = performance.now()-open;
+    await command("diagnostics start");
+    await command("performance start 2");
+    try {
+      await command("performance overview");
+      await command("diagnostics refresh");
+      const before = performance.now();
+      const preview = await command("report preview");
+      assert.equal(preview.report.format,"bowl-diagnostics");
+      data.diagnosticTimings.push({networkMs,securityMs,performanceMs,reportMs:performance.now()-before});
+    } finally {
+      await command("performance stop");
+      await command("diagnostics stop");
+      await command("network clear");
+    }
+    assert.equal((await command("diagnostics status")).observing,false);
+    await settings();
+    await until(()=>ui('!document.querySelector(".diagnostics")'),"diagnostics closed");
+    add("diagnosticCycles");
+  }
   async function cycle(i) {
     data.stage = "browsing";
     await browse();
@@ -583,6 +628,7 @@ module.exports = async (ctx) => {
     await inspectDocument();
     await studio();
     await extensionCycle();
+    await diagnosticsCycle();
     await permission();
     await exercise("sdk");
     data.stage = "project";

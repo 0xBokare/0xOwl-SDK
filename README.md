@@ -101,3 +101,7 @@ Read the [Phase 15 API and sample guide](docs/phase15-acceptance.md) for typed l
 See [optional DOM inspection](docs/phase16-acceptance.md) for Python and TypeScript examples.
 
 Inspect visible collections through dom_data or domData with both dom and extract grants. See [DOM examples and limits](docs/phase16-acceptance.md#structured-inspection-in-161).
+
+## Phase 19
+
+[Summarize a reviewed Bowl report offline](docs/diagnostics.md) using Python, JavaScript or TypeScript. [Qualification scope](docs/phase19-acceptance.md).

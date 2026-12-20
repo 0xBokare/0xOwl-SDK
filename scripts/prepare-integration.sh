@@ -21,7 +21,9 @@ cp "$root/packages/javascript/package.json" "$root/packages/javascript/package-l
 npm ci --prefix "$project/tools"
 cp "$root/examples/python/extension.py" "$root/examples/javascript/extension.mjs" "$project/external/"
 cp "$root/examples/typescript/extension.mts" "$project/external/typed-extension.mts"
-node "$project/tools/node_modules/typescript/bin/tsc" --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --typeRoots "$project/tools/node_modules/@types" "$project/external/typed.mts" "$project/external/studio.mts" "$project/external/typed-extension.mts"
+cp "$root/examples/python/diagnostics.py" "$root/examples/javascript/diagnostics.mjs" "$project/external/"
+cp "$root/examples/typescript/diagnostics.mts" "$project/external/typed-diagnostics.mts"
+node "$project/tools/node_modules/typescript/bin/tsc" --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --typeRoots "$project/tools/node_modules/@types" "$project/external/typed-diagnostics.mts" "$project/external/typed.mts" "$project/external/studio.mts" "$project/external/typed-extension.mts"
 (
   cd "$project/external"
   outputs=$(mktemp -d)
@@ -35,6 +37,14 @@ node "$project/tools/node_modules/typescript/bin/tsc" --target ES2022 --module N
   .venv/bin/bowl-ext build "$outputs/py.json" -o "$outputs/built.json"
   cmp "$outputs/built.json" "$outputs/py.json"
   echo EXT_AUTHORING_PASS
+  fixture="$root/physical/diagnostics-example.json"
+  .venv/bin/python diagnostics.py "$fixture" >"$outputs/python-summary"
+  node diagnostics.mjs "$fixture" >"$outputs/js-summary"
+  node typed-diagnostics.mjs "$fixture" >"$outputs/ts-summary"
+  cmp "$outputs/python-summary" "$outputs/js-summary"
+  cmp "$outputs/python-summary" "$outputs/ts-summary"
+  grep -F '"requests":6' "$outputs/python-summary"
+  echo DIAGNOSTICS_INSTALLED_PASS
 )
 test -f "$project/external/typed.mjs"
 test -f "$project/external/studio.mjs"
