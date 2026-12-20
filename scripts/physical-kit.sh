@@ -14,6 +14,7 @@ pin=$(node -p 'require("./protocol/pin.json").browserRevision')
 test "$pin" = "$(node -p 'require(process.argv[1]).sourceRevision' "$browser/release-manifest.json")"
 mkdir "$dest"
 cp -r physical/. "$dest/"
+cp "$sdk"/python/*.tar.gz "$sdk"/{protocol-v1-schema,extension-schema}.json "$dest/"
 cp "$browser"/*.AppImage "$browser"/{release-manifest.json,sbom.spdx.json} "$sdk"/python/*.whl "$sdk"/javascript/*.tgz "$sdk"/pin.json LICENSE "$dest/"
 mkdir "$dest/examples"
 cp examples/python/*.py examples/javascript/*.mjs "$dest/examples/"
@@ -23,3 +24,4 @@ cp examples/typescript/studio.mts "$dest/examples/studio.mts"
 cp examples/typescript/extension.mts "$dest/examples/typed-extension.mts"
 printf 'browser %s\nsdk %s\n' "$pin" "$(git rev-parse HEAD)" > "$dest/REVISIONS"
 (cd "$dest"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS; sha256sum -c SHA256SUMS)
+python3 -I -B "$dest/verify_kit.py"

@@ -1,7 +1,7 @@
 """Offline checks and operator attestations. Never inspect profiles or command lines."""
 
 import argparse
-import hashlib
+from verify_kit import verify
 import json
 import os
 import platform
@@ -34,23 +34,7 @@ def probe(command):
         return False
 
 
-def integrity():
-    try:
-        entries = (root / "SHA256SUMS").read_text().splitlines()
-        for line in entries:
-            digest, name = line.split("  ", 1)
-            path = (root / name).resolve()
-            if (
-                not path.is_relative_to(root)
-                or hashlib.sha256(path.read_bytes()).hexdigest() != digest
-            ):
-                return False
-        return bool(entries)
-    except (OSError, ValueError):
-        return False
-
-
-check("Bundle integrity", integrity())
+check("Bundle integrity and exact browser pin", verify(root))
 check("Linux x64", sys.platform == "linux" and platform.machine() == "x86_64")
 check("Unprivileged account", os.geteuid() != 0)
 check("Python 3.10+", sys.version_info >= (3, 10))
@@ -80,6 +64,18 @@ if args.manual:
         "X11 window and launcher icons",
         "Wayland window and launcher icons",
         "Settings persist through a tab change",
+        "Fresh Yandex, provider switch and separate search reset",
+        "Settings filter, explicit homepage save and keyboard navigation",
+        "Eligible pinned tab restored, private tab excluded from history",
+        "Downloads destination, cancellation and file retention after record removal",
+        "Local PDF opens and preview works",
+        "Physical printer output verified on approved hardware",
+        "Bookmark edit, history search and deletion in throwaway profile",
+        "Automation Studio edits, validation, review and cancellation",
+        "Declarative extension reviewed, installed, run and removed",
+        "Opt-in diagnostics and reviewed redacted export",
+        "No shell child left after normal shutdown",
+        "Orca focus order, contrast, scaling and reduced motion",
         "Zsh when available",
         "Fish when available",
         "Both themes, clipboard, back and forward",

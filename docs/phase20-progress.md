@@ -22,3 +22,11 @@ The table is the pre-branch snapshot. Ancestor checks compare each PR head with 
 Before any rename inspect 20 tracked references with `git grep -IlE 'zero-brouser|0xOwl-SDK'`. Keep immutable evidence unchanged. Confirm links, package metadata, branch rules and external integrations manually.
 
 Resume from the latest Phase 20 branch and check the two draft PR heads before any new edits. Record immutable revisions in the external run record after packaging. Do not rewrite historical reports.
+
+## 20D–N · Installation safeguards
+
+Bind the physical runner to exactly one inventoried image, browser revision, SHA-256, protocol digest and packages. Five offline tamper regressions passed. The manual checklist covers browser, accessibility, local tools, printing and cleanup. Keep explicit user launch and disposable profile handling. Extend the isolated timed workload to 120 minutes alongside the existing 30 and 60 minute runs. The SDK public API and v1 schemas stay unchanged.
+
+## 20O · Closeout
+
+Check [draft PR 11](https://github.com/0xBokare/0xOwl-SDK/pull/11) for exact results and compare the browser release manifest with protocol/pin.json after retrieval. Keep the published defaults unchanged. Physical and independent approval remain external.

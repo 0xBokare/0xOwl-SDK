@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · internal 0.0.1
+
+Synchronize the Phase 20 browser pin and extend offline operator checks. No public API or protocol revision.
+
+
 ## 0.0.1 (unreleased)
 
 - Rebrand as Bowl SDK, Python `bowl-sdk` / `bowl_sdk` and npm `@bowl/sdk`; prior imports and OwlError names are not aliased.

@@ -1,5 +1,8 @@
 # Protocol compatibility
 
+Phase 20 uses the exact browser revision and generated schema hashes in [pin.json](../protocol/pin.json). Earlier fixed revisions below are historical. Require fresh installed-client evidence on both heads.
+
+
 | Component | Pin |
 |---|---|
 | Browser | Bowl 0.0.1 |

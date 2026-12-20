@@ -15,6 +15,10 @@ Official independent Python and Node.js client libraries for the **experimental*
 
 ## Status
 
+**Internal alpha freeze.** [Qualification and limitations](docs/phase20-acceptance.md) · [Physical testing](physical/README.md) · [API](docs/api.md)
+
+Install the local wheel in a fresh virtual environment with `python -m pip install ./bowl_sdk-0.0.1-py3-none-any.whl`. Use `npm install ./bowl-sdk-0.0.1.tgz` in a separate Node project. TypeScript callers can follow [the compiled example](examples/typescript/fixture.mts).
+
 Version 0.0.1, protocol v1 experimental. Linux x64, Python 3.10+ (qualification matrix below), Node.js 22+ ESM, TypeScript declarations. No published packages. The browser must be separately running and the Automation Server explicitly enabled.
 
 The unpublished previous SDK imports and product-specific error class names are intentionally replaced (no permanent duplicate packages). See [migration](docs/rebranding.md) and [future repository rename checklist](docs/repository-rename-checklist.md).

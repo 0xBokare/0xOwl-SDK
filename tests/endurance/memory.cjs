@@ -27,7 +27,7 @@ module.exports = async (ctx) => {
     tmp,
   } = ctx;
   const minutes = Number(process.env.MINUTES);
-  assert([0, 30, 60].includes(minutes));
+  assert([0, 30, 60, 120].includes(minutes));
   const wc = win.webContents,
     debug = wc.debugger;
   assert(!debug.isAttached());

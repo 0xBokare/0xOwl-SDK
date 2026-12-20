@@ -1,19 +1,19 @@
 name: Extended memory qualification
 on:
   push:
-    branches: [phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability]
+    branches: [phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability]
   pull_request:
-    branches: [phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
+    branches: [phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
 permissions:
   contents: read
 jobs:
   loopback:
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        minutes: ${{ fromJSON(github.event_name == 'push' && '[30,60]' || '[0]') }}
+        minutes: ${{ fromJSON(github.event_name == 'push' && '[30,60,120]' || '[0]') }}
     env:
       SHARD: 0
       MINUTES: ${{ matrix.minutes }}
@@ -59,7 +59,7 @@ jobs:
           mkdir -p test-diagnostics
           export TMPDIR=$(mktemp -d)
           trap 'rm -rf -- "$TMPDIR"' EXIT
-          xvfb-run -a -s '-screen 0 1600x1000x24' bash -e -c 'openbox >/tmp/bowl-wm.log 2>&1 & for i in $(seq 1 50); do wmctrl -m >/dev/null 2>&1 && break; sleep .1; done; wmctrl -m; timeout -k 10s 4500s ./node_modules/.bin/electron tests/memory-main.cjs'
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -e -c 'openbox >/tmp/bowl-wm.log 2>&1 & for i in $(seq 1 50); do wmctrl -m >/dev/null 2>&1 && break; sleep .1; done; wmctrl -m; timeout -k 10s 8400s ./node_modules/.bin/electron tests/memory-main.cjs'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

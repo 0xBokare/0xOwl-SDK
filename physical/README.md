@@ -104,3 +104,11 @@ Check typescript-program.json and the two rows. Record each outcome separately. 
 ## Extension acceptance
 
 Follow authoring.md and extension-studio.md in the kit. Verify nine bundled entries and disabled Developer mode on first open. Exercise validation, save, review denial, installation, enablement, reviewed execution, pinned workflow, update, rollback, removal and restart. Compare keyboard focus, compact layouts and light and dark themes. Keep every grant inside the synthetic tab. Record failures with the revisions and a redacted step number.
+
+## Phase 20 inventory
+
+First authenticate the ZIP using the SHA-256 from the separate qualification report. Inner checksums alone cannot establish who built the ZIP. Use a fresh extraction without extra AppImages. The launcher uses exactly Bowl-0.0.1-linux-x64.AppImage. Local verification checks the expected file name, size, digest, versioned contract, build revision and SDK pin.
+
+Run **python3 accept.py** for prerequisites. Stop on failure. After the supervised session run **python3 accept.py --manual**. Enter p, f or s for each observation. Both TXT and JSON stay next to the launcher. They contain test outcomes and aggregate hardware information. Review locally and do not send terminal transcripts or profile data.
+
+The normal launcher creates a temporary profile for each run. Compare preferences during one session. For upgrade tests use an independent disposable copy. Keep downloaded files in a dedicated test directory. Never disable the sandbox. Use a normal user on a graphical Linux desktop.
