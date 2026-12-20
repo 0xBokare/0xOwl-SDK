@@ -4,6 +4,8 @@
 
 Official independent Python and Node.js client libraries for the **experimental** Bowl local browser automation protocol. Browse. Script. Automate. Investigate.
 
+[Pair with the updated browser interface](docs/phase19.1-progress.md) · [Pinned browser revision](protocol/pin.json)
+
 [Build a local extension](docs/extension-development.md) with Python, JavaScript or TypeScript. [Qualification scope](docs/phase18-acceptance.md).
 
 [Run saved Studio workflows](docs/studio-workflows.md) from Python, JavaScript or TypeScript with explicit pairing. See [acceptance scope](docs/phase17-acceptance.md).
