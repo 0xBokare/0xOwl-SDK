@@ -15,3 +15,5 @@ node -e 'const m=require(process.argv[1]);if(m.browserRevision!==process.argv[2]
 cp "$tmp/schema.json" "$root/protocol/generated/protocol-v1-schema.json"
 cp "$tmp/manifest.json" "$root/protocol/generated/protocol-v1-manifest.json"
 cp "$browser/protocol/conformance-examples.json" "$root/protocol/generated/conformance-examples.json"
+(cd "$browser"; node scripts/extension-schema.cjs > "$tmp/extensions.json"; cmp "$tmp/extensions.json" protocol/extension-schema.json)
+cp "$tmp/extensions.json" "$root/protocol/generated/extension-schema.json"

@@ -7,3 +7,7 @@ Clean branches from browser 79a224b and SDK e3ebe38. Both drafts remain open. Al
 The browser already validates strict v1 and v2 JSON, maps operations to registered commands, protects the six bundled identities, migrates the atomic registry and quarantines stale approvals. Manager review, one-use execution, document checks and dataset ownership stay authoritative. Keep Extension Studio inside Extensions. Authoring generates data offline using a browser-generated schema. Leave automation protocol v1 independent. Permit workflow composition only for explicitly pinned, read-only operations with an additional review inside the existing lock. The Inspector continues to issue document-bound handles only.
 
 Resume on phase-18/extension-ecosystem and phase-18/extension-toolkit. Inspect the latest draft checks and pin before relying on any candidate. Remaining work at audit includes authoring, integration, qualification, documentation and packaging.
+
+## 18F and 18I
+
+Offline authoring from the browser schema. Local PASS for three Python and three JS tests, TypeScript build, generated contract test and synthetic workflow compilation. Rebuild with the contract pinned in protocol/pin.json. The CLI checks static data only. No new connected permission.
