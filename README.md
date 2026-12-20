@@ -4,6 +4,7 @@
 
 Official independent Python and Node.js client libraries for the **experimental** Bowl local browser automation protocol. Browse. Script. Automate. Investigate.
 
+[Build a local extension](docs/extension-development.md) with Python, JavaScript or TypeScript. [Qualification scope](docs/phase18-acceptance.md).
 
 [Run saved Studio workflows](docs/studio-workflows.md) from Python, JavaScript or TypeScript with explicit pairing. See [acceptance scope](docs/phase17-acceptance.md).
 [Browser repository](https://github.com/0xBokare/zero-brouser) · [Phase 14 foundation](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)

@@ -11,3 +11,7 @@ Resume on phase-18/extension-ecosystem and phase-18/extension-toolkit. Inspect t
 ## 18F and 18I
 
 Offline authoring from the browser schema. Local PASS for three Python and three JS tests, TypeScript build, generated contract test and synthetic workflow compilation. Rebuild with the contract pinned in protocol/pin.json. The CLI checks static data only. No new connected permission.
+
+## 18K through 18M
+
+The installed package job compares output across Python, JavaScript, TypeScript and bowl-ext, including the exact fixture. Inventory checks require a byte-identical extension schema in all three packages. Timed jobs retain the existing workload and add Manager, Studio validation, installation, five reviewed reads, disable and removal per round. Use the authoring tutorial and physical checklist. Recover by checking draft #8 for exact revision outcomes before rebuilding. Never reuse memory evidence after repinning.

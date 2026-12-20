@@ -100,3 +100,7 @@ node studio.mjs "$socket" "$instance" "$workflow"
 ```
 
 Check typescript-program.json and the two rows. Record each outcome separately. Close clients and disable the server when finished.
+
+## Extension acceptance
+
+Follow authoring.md and extension-studio.md in the kit. Verify nine bundled entries and disabled Developer mode on first open. Exercise validation, save, review denial, installation, enablement, reviewed execution, pinned workflow, update, rollback, removal and restart. Compare keyboard focus, compact layouts and light and dark themes. Keep every grant inside the synthetic tab. Record failures with the revisions and a redacted step number.

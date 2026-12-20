@@ -1,0 +1,3 @@
+# Extension authoring acceptance
+
+Local PASS for Python and Node validation tests, typed build and sample workflow compilation. Check [draft #8](https://github.com/0xBokare/0xOwl-SDK/pull/8) for exact installed, packaged and extended results and [browser draft #25](https://github.com/0xBokare/zero-brouser/pull/25) for native evidence. Verify protocol/pin.json before combining artifacts. MANUAL VERIFICATION REQUIRED for physical Kali and assistive technology. INTENTIONALLY RESTRICTED for remote extension control, automatic installation and executable extensions. Tests in the authoring CLI are static.
