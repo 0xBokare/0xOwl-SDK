@@ -1,0 +1,41 @@
+name: Refresh verified contract and patched dependency lock
+on:
+  push:
+    branches: [phase-14/sdk-foundation]
+    paths: ['.github/workflows/bootstrap-contract.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: 0xBokare/zero-brouser
+          ref: dd4a8a1c431821de1b49c19e30ed1727b02a4168
+          path: .browser
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --prefix .browser
+      - run: bash scripts/sync-contract.sh .browser
+      - run: npm install --package-lock-only --ignore-scripts --prefix packages/javascript && npm audit --prefix packages/javascript --audit-level=moderate
+      - name: Emit public generated files for review
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          for(const f of ['protocol/generated/protocol-v1-schema.json','protocol/generated/protocol-v1-manifest.json','protocol/generated/conformance-examples.json','packages/javascript/package-lock.json']){
+            const s=fs.readFileSync(f,'utf8');for(let i=0;i<s.length;i+=2000)console.log('SDK_GENERATED '+JSON.stringify({f,i,s:s.slice(i,i+2000)}));
+          }
+          JS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-contract-and-lock
+          path: |
+            protocol/generated/
+            packages/javascript/package-lock.json

@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "name": "Read a control",
+  "origin": "http://127.0.0.1:8765",
+  "limits": {
+    "steps": 50,
+    "iterations": 20,
+    "ms": 60000
+  },
+  "steps": [
+    {
+      "action": "read",
+      "target": {
+        "role": "button",
+        "name": "Run fixture"
+      },
+      "as": "result",
+      "property": "text"
+    }
+  ],
+  "description": "Read the visible button text into result.",
+  "inputs": []
+}

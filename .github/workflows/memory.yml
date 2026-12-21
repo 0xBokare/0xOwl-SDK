@@ -1,0 +1,68 @@
+name: Extended memory qualification
+on:
+  push:
+    branches: [phase-21/public-alpha-sdk, phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability]
+  pull_request:
+    branches: [phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
+permissions:
+  contents: read
+jobs:
+  loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        minutes: ${{ fromJSON(github.event_name == 'push' && '[30,60,120]' || '[0]') }}
+    env:
+      SHARD: 0
+      MINUTES: ${{ matrix.minutes }}
+      CYCLES: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: pin
+        run: echo "sha=$(python3 -c 'import json;print(json.load(open("protocol/pin.json"))["browserRevision"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: 0xBokare/zero-brouser
+          ref: ${{ steps.pin.outputs.sha }}
+          path: .browser
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Build isolated installed clients and pinned browser
+        run: |
+          mkdir installed
+          cp tests/endurance/client.* installed/
+          python3 -m venv installed/.venv
+          installed/.venv/bin/pip install ./packages/python
+          npm ci --prefix packages/javascript
+          npm run build --prefix packages/javascript
+          npm pack ./packages/javascript --pack-destination installed
+          (cd installed && npm init -y && npm install --ignore-scripts ./bowl-sdk-0.0.1.tgz)
+          python3 tests/endurance/prepare.py
+          cd .browser
+          node --check tests/memory-main.cjs
+          npm ci
+          node node_modules/electron/install.js
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          npm run renderer:build
+          sudo apt-get update -qq
+          sudo apt-get install -y openbox scrot xdotool wmctrl
+      - name: Exercise reviewed local actions
+        working-directory: .browser
+        run: |
+          mkdir -p test-diagnostics
+          export TMPDIR=$(mktemp -d)
+          trap 'rm -rf -- "$TMPDIR"' EXIT
+          xvfb-run -a -s '-screen 0 1600x1000x24' bash -e -c 'openbox >/tmp/bowl-wm.log 2>&1 & for i in $(seq 1 50); do wmctrl -m >/dev/null 2>&1 && break; sleep .1; done; wmctrl -m; timeout -k 10s 8400s ./node_modules/.bin/electron tests/memory-main.cjs'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: memory-${{ matrix.minutes }}
+          path: .browser/test-diagnostics/memory.json
+          if-no-files-found: error

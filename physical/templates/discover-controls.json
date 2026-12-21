@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "name": "Discover controls",
+  "origin": "http://127.0.0.1:8765",
+  "limits": {
+    "steps": 50,
+    "iterations": 20,
+    "ms": 60000
+  },
+  "steps": [
+    {
+      "action": "scan"
+    }
+  ],
+  "description": "Refresh the permitted control scan.",
+  "inputs": []
+}

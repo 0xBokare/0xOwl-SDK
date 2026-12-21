@@ -1,0 +1,18 @@
+name: Documentation problem
+description: Page URL, heading, observed error and suggested correction
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Follow SECURITY.md privately for security issues. Remove tokens, sockets, local paths and profiles.
+  - type: input
+    id: build
+    attributes:
+      label: Version or revision
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Page URL, heading, observed error and suggested correction
+    validations:
+      required: true

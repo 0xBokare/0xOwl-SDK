@@ -1,0 +1,13 @@
+# Bowl SDK rebranding
+
+Phase 14.1 starts from the fully hosted-qualified Phase 14 SDK c3dfd7bec3e82766dc4e620a92d6fdb850ab21c1. Previous qualification records and repository URLs are historical and unchanged. Python distribution bowl-sdk, import bowl_sdk; Node ESM @bowl/sdk, still private. Generic Browser, Page, Element, Scan and Operation remain. Product-specific root exceptions are now BowlError and BowlConnectionError; all protocol codes unchanged. No legacy package aliases are shipped: the previous SDK was experimental and unpublished. Update your imports and exception catches; uninstall the old local distribution from your test venv/project only if desired.
+
+Both packages consume the same generated protocol v1, exact Bowl browser revision d09bd705c0c93a8d31ef83e8e81932c9755752ef, unchanged schema digest edd26a5d6e588577fc94b155cc1d271633fc2cd6d9fbbf7c867987e4ae5c0eb7. The manifest was regenerated from that clean browser checkout; SDK CI regenerates schema and manifest from that checkout and compares bytes. The historical pre-Bowl artifact digest is retained separately, not claimed for the new build. No server-side privileges or credential behavior changed.
+
+Read-only registry checks in workflow 50106625033: PyPI bowl-sdk HTTP 404; npm @bowl/sdk HTTP 404; npm organization web lookup 403 (ownership unknown). Package names are provisional, not reserved or legally cleared. If scope is unavailable, propose a verified maintainer-controlled scope such as @0xbokare/bowl-sdk for approval; do not publish. Existing Bowl-named browser project PetarRan/bowl and similarly named Bow browsers require independent naming/legal review.
+
+The Bowl SDK logo is generated from the browser's original vector geometry (same revision) and licensed MIT. Existing 0xOwl names in historic Phase 14 acceptance and real GitHub URLs, protocol synthetic fixtures, compatibility notes and internal OWL_SDK_* test environment names remain intentional. No repository rename. Physical 8GB Kali, independent review, extended event/race/soak qualification and public release clearance remain separate.
+
+## Overhead artwork
+
+The transparent circular rim and offset inner wall use mint #76C7A5 and #4F977F on Graphite #111318, or #246B55 and #39836D on light surfaces. The README picture selects the appropriate wordmark. Use the pinned browser's scripts/bowl-art.cjs as the only design source. Run `python3 scripts/brand-assets.py /path/to/pinned/browser --write` to refresh, then omit `--write` to verify all three files byte-for-byte, including shared path geometry. Only maintainers refreshing assets and the hosted contract check need that checkout. Package installation and normal builds use local files.
