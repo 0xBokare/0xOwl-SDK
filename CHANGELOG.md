@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · Alpha preparation
+
+Added the release handbook, reproducible version preview and an approval checklist. Current artifacts retain the internal 0.0.1 identity.
+
+
 ## Unreleased · internal 0.0.1
 
 Synchronize the Phase 20 browser pin and extend offline operator checks. No public API or protocol revision.

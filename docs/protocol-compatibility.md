@@ -1,12 +1,12 @@
 # Protocol compatibility
 
-Phase 20 uses the exact browser revision and generated schema hashes in [pin.json](../protocol/pin.json). Earlier fixed revisions below are historical. Require fresh installed-client evidence on both heads.
+Phase 21 uses the exact browser revision and generated schema hashes in [pin.json](../protocol/pin.json). Earlier fixed revisions below are historical. Require fresh installed-client evidence on both heads.
 
 
 | Component | Pin |
 |---|---|
 | Browser | Bowl 0.0.1 |
-| Browser revision | e6385e74e61759836f00cf30532e6a0e09e864ac |
+| Browser revision | d28b979e2b8a82e22615302e469f46f13be9ad4f |
 | Protocol | 1 experimental |
 | Schema SHA-256 | 3db4d35893d404ff33de5c55bf32aa4d868ba0152d254958e4a28a57280d20ab |
 | Historical pre-Bowl browser artifact SHA-256 | bb614bf5a701a6fdea99b4c2a81c5191dda51c9e1cd1bb8184fda34f5e0f9f7e |

@@ -21,6 +21,15 @@ class Extensions(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_extension(str(f))
 
+    def test_prerelease(self):
+        from unittest.mock import patch
+        from bowl_sdk.extensions import RULES
+
+        with patch.dict(RULES, appVersion="0.1.0-alpha.1"):
+            with self.assertRaisesRegex(ValueError, "Incompatible"):
+                validate_extension(dict(self.m, appVersion=">=0.0.1 <0.2.0"))
+            validate_extension(dict(self.m, appVersion="0.1.0-alpha.1"))
+
     def test_denials(self):
         for change in [
             dict(id="zero.demo"),

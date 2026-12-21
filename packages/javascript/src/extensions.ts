@@ -67,7 +67,10 @@ export function validateExtension(input: unknown): ExtensionDefinition {
   const b = new RegExp(rules.interval).exec(m.appVersion);
   if (
     m.appVersion !== rules.appVersion &&
-    (!b || n(b[1]) > n(rules.appVersion) || n(b[2]) <= n(rules.appVersion))
+    (!b ||
+      rules.appVersion.includes("-") ||
+      n(b[1]) > n(rules.appVersion) ||
+      n(b[2]) <= n(rules.appVersion))
   )
     throw Error("Incompatible browser");
   if (
