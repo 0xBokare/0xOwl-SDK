@@ -12,7 +12,7 @@ Inspect an authorized page, fill a local form or run a saved Bowl workflow from 
 
 | Component | Candidate |
 | --- | --- |
-| Browser | [Bowl 0.1.0-alpha.1 for Linux x64](https://github.com/0xBokare/Bowl/commit/076db7db87c85464896fa714d11e877108bfc617) |
+| Browser | [Bowl 0.1.0-alpha.1 for Linux x64](https://github.com/0xBokare/Bowl/commit/da63ec64b465134184e0893930bbad0f13801894) |
 | SDK | Python 0.1.0a1 · npm 0.1.0-alpha.1 · experimental protocol v1 · [exact pin](protocol/pin.json) |
 | Clients | Python 3.10+ · Node 22+ ESM · bundled TypeScript declarations |
 
