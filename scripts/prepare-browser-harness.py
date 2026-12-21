@@ -36,7 +36,7 @@ src = replace_once(
    catch(e){console.error('SDK_NATIVE_SETUP_DIAGNOSTIC '+name+' '+JSON.stringify((await output()).slice(-10000)));throw e;}
    console.log('SDK_NATIVE_SETUP_PASS '+name);
   };
-  await setup('python','mkdir -p '+q(project)+' && cd '+q(project)+' && python3 -m venv .venv && .venv/bin/python -m pip install --no-index --find-links '+q(path.join(sdkRoot,'wheelhouse'))+' '+q(process.env.OWL_SDK_WHEEL)+' && .venv/bin/python -c '+q('import bowl_sdk; assert bowl_sdk.__version__=="0.0.1"'));
+  await setup('python','mkdir -p '+q(project)+' && cd '+q(project)+' && python3 -m venv .venv && .venv/bin/python -m pip install --no-index --find-links '+q(path.join(sdkRoot,'wheelhouse'))+' '+q(process.env.OWL_SDK_WHEEL)+' && .venv/bin/python -c '+q('import bowl_sdk; assert bowl_sdk.__version__=="0.1.0a1"'));
   await setup('node','cd '+q(project)+' && npm init -y >/dev/null && npm install --offline --ignore-scripts --no-audit '+q(process.env.OWL_SDK_TARBALL)+' && test -f node_modules/@bowl/sdk/dist/index.js');
   await setup('typescript','cd '+q(project)+' && cp '+q(path.join(sdkRoot,'fixture.py'))+' '+q(path.join(sdkRoot,'fixture.mjs'))+' . && cp '+q(path.join(sdkRoot,'fixture.mts'))+' typed.mts && node '+q(path.join(sdkRoot,'tools/node_modules/typescript/bin/tsc'))+' --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --typeRoots '+q(path.join(sdkRoot,'tools/node_modules/@types'))+' typed.mts && test -f typed.mjs');
   await shot('installed-projects');

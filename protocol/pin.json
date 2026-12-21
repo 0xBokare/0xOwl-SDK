@@ -1,10 +1,10 @@
 {
-  "browserRepository": "0xBokare/zero-brouser",
-  "browserRevision": "d28b979e2b8a82e22615302e469f46f13be9ad4f",
+  "browserRepository": "0xBokare/Bowl",
+  "browserRevision": "da63ec64b465134184e0893930bbad0f13801894",
   "version": 1,
   "schemaSha256": "3db4d35893d404ff33de5c55bf32aa4d868ba0152d254958e4a28a57280d20ab",
   "platform": "linux-x64",
-  "browserVersion": "0.0.1",
+  "browserVersion": "0.1.0-alpha.1",
   "previousQualifiedBrowserCandidate": {
     "browserRevision": "dd4a8a1c431821de1b49c19e30ed1727b02a4168",
     "sha256": "bb614bf5a701a6fdea99b4c2a81c5191dda51c9e1cd1bb8184fda34f5e0f9f7e"

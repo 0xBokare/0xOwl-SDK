@@ -186,7 +186,8 @@ try {
   } catch (e) {
     if (!(e instanceof BowlError) || e.code !== "CAPABILITY_DENIED") throw e;
   }
-  if ((await browser.version()) !== "0.0.1") throw Error("Version mismatch");
+  if ((await browser.version()) !== "0.1.0-alpha.1")
+    throw Error("Version mismatch");
   console.log(prefix + "_SCOPE_TIMEOUT_PASS");
   samples.sort((a, b) => a - b);
   const used = process.cpuUsage(cpu);

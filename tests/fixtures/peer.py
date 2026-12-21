@@ -87,7 +87,7 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
                         },
                     )
                 elif m == "browser.version":
-                    result(q, {"version": "0.0.1"})
+                    result(q, {"version": "0.1.0-alpha.1"})
                 elif m == "session.info":
                     result(q, session)
                 elif m == "session.capabilities":

@@ -26,7 +26,7 @@ jobs:
         run: echo "sha=$(python3 -c 'import json;print(json.load(open("protocol/pin.json"))["browserRevision"])')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: 0xBokare/zero-brouser
+          repository: 0xBokare/Bowl
           ref: ${{ steps.pin.outputs.sha }}
           path: .browser
           persist-credentials: false
@@ -42,7 +42,7 @@ jobs:
           npm ci --prefix packages/javascript
           npm run build --prefix packages/javascript
           npm pack ./packages/javascript --pack-destination installed
-          (cd installed && npm init -y && npm install --ignore-scripts ./bowl-sdk-0.0.1.tgz)
+          (cd installed && npm init -y && npm install --ignore-scripts ./bowl-sdk-0.1.0-alpha.1.tgz)
           python3 tests/endurance/prepare.py
           cd .browser
           node --check tests/memory-main.cjs

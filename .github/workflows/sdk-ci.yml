@@ -79,7 +79,7 @@ jobs:
           python3 scripts/verify-package-inventory.py retrieved
           python3 -m venv /tmp/owl-wheel
           /tmp/owl-wheel/bin/pip install retrieved/python/*.whl
-          /tmp/owl-wheel/bin/python -c 'from bowl_sdk import Browser; import bowl_sdk; assert bowl_sdk.__version__=="0.0.1"; print("SDK_WHEEL_IMPORT_PASS")'
+          /tmp/owl-wheel/bin/python -c 'from bowl_sdk import Browser; import bowl_sdk; assert bowl_sdk.__version__=="0.1.0a1"; print("SDK_WHEEL_IMPORT_PASS")'
           python3 -m venv /tmp/owl-sdist
           /tmp/owl-sdist/bin/pip install retrieved/python/*.tar.gz
           /tmp/owl-sdist/bin/python -c 'import bowl_sdk; print("SDK_SDIST_IMPORT_PASS")'
@@ -88,7 +88,7 @@ jobs:
           npm init -y
           npm install --ignore-scripts "$GITHUB_WORKSPACE"/retrieved/javascript/*.tgz
           npm audit --omit=dev --audit-level=low
-          node --input-type=module -e 'import {Browser,version} from "@bowl/sdk"; if(version!=="0.0.1")throw Error(); console.log("SDK_NPM_IMPORT_PASS")'
+          node --input-type=module -e 'import {Browser,version} from "@bowl/sdk"; if(version!=="0.1.0-alpha.1")throw Error(); console.log("SDK_NPM_IMPORT_PASS")'
           echo SDK_RETRIEVED_ARTIFACTS_VERIFIED
   contract:
     runs-on: ubuntu-24.04
@@ -99,8 +99,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: 0xBokare/zero-brouser
-          ref: d28b979e2b8a82e22615302e469f46f13be9ad4f
+          repository: 0xBokare/Bowl
+          ref: da63ec64b465134184e0893930bbad0f13801894
           path: .browser
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -123,8 +123,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: 0xBokare/zero-brouser
-          ref: d28b979e2b8a82e22615302e469f46f13be9ad4f
+          repository: 0xBokare/Bowl
+          ref: da63ec64b465134184e0893930bbad0f13801894
           path: .browser
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -143,7 +143,7 @@ jobs:
       - name: Pinned browser source build
         working-directory: .browser
         run: |
-          test "$(git rev-parse HEAD)" = d28b979e2b8a82e22615302e469f46f13be9ad4f
+          test "$(git rev-parse HEAD)" = da63ec64b465134184e0893930bbad0f13801894
           node scripts/verify-lock.cjs
           npm ci
           node node_modules/electron/install.js

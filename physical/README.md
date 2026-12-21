@@ -1,4 +1,4 @@
-# Bowl 0.0.1 · Internal Kali Linux test
+# Bowl 0.1.0-alpha.1 · Internal Kali Linux test
 
 For Linux x64 on the i3-4130, 8 GB RAM, 256 GB SSD. Use a normal user with Python 3.10+ and venv, Node 22+, npm and a graphical session. Use a dedicated test account if possible. Install dependencies online, then run only local fixtures. The runner uses the standard library and checks optional desktop tools without installing anything. Its JSON records aggregate hardware information and test outcomes only. Review reports locally. Never share profiles, terminal transcripts or credentials.
 
@@ -25,7 +25,7 @@ cd project
 python3 -m venv .venv
 .venv/bin/python -m pip install ../bowl_sdk-*.whl
 npm init -y
-npm install --ignore-scripts ../bowl-sdk-0.0.1.tgz
+npm install --ignore-scripts ../bowl-sdk-0.1.0-alpha.1.tgz
 python3 -m http.server 8765 --bind 127.0.0.1 --directory ../demo
 ```
 
@@ -107,7 +107,7 @@ Follow authoring.md and extension-studio.md in the kit. Verify nine bundled entr
 
 ## Phase 20 inventory
 
-First authenticate the ZIP using the SHA-256 from the separate qualification report. Inner checksums alone cannot establish who built the ZIP. Use a fresh extraction without extra AppImages. The launcher uses exactly Bowl-0.0.1-linux-x64.AppImage. Local verification checks the expected file name, size, digest, versioned contract, build revision and SDK pin.
+First authenticate the ZIP using the SHA-256 from the separate qualification report. Inner checksums alone cannot establish who built the ZIP. Use a fresh extraction without extra AppImages. The launcher uses exactly Bowl-0.1.0-alpha.1-linux-x64.AppImage. Local verification checks the expected file name, size, digest, versioned contract, build revision and SDK pin.
 
 Run **python3 accept.py** for prerequisites. Stop on failure. After the supervised session run **python3 accept.py --manual**. Enter p, f or s for each observation. Both TXT and JSON stay next to the launcher. They contain test outcomes and aggregate hardware information. Review locally and do not send terminal transcripts or profile data.
 
