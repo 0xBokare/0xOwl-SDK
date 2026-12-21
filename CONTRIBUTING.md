@@ -1,5 +1,7 @@
 # Contributing
 
+Run `python3 scripts/check-release-docs.py` from the repository root after editing public release guidance. Preserve historical reports and never move published tags.
+
 During the alpha freeze, target focused fixes with disposable fixtures. Include exact revisions, a failing reproduction and regression evidence. Keep personal profiles and terminal logs out of reports.
 
 

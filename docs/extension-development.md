@@ -1,6 +1,6 @@
 # Building Your First Bowl Extension
 
-Use Python 3.10+ or Node 22+ on Linux x64. In the internal kit, install the wheel and tarball locally. Dependency installation may need network access. Authoring runs offline. Keep package files separate from the browser profile.
+Use Python 3.10+ or Node 22+ on Linux x64. Download and verify the [Alpha 1 packages](alpha/connect.md) before installing them locally. For this prerelease use manifestVersion 2 and the exact appVersion `0.1.0-alpha.1`. Dependency installation may need network access. Authoring runs offline. Keep package files separate from the browser profile.
 
 ```bash
 python3 -m venv .venv

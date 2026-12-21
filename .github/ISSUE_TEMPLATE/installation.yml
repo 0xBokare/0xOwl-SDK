@@ -1,5 +1,5 @@
-name: Browser installation problem
-description: Image digest, architecture, desktop, verification and launch method
+name: SDK installation problem
+description: Package filename, checksum, interpreter version and installation method
 body:
   - type: markdown
     attributes:
@@ -13,6 +13,6 @@ body:
   - type: textarea
     id: details
     attributes:
-      label: Image digest, architecture, desktop, verification and launch method
+      label: Package filename, checksum, interpreter version and installation method
     validations:
       required: true
