@@ -1,9 +1,9 @@
 name: Extended memory qualification
 on:
   push:
-    branches: [phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability]
+    branches: [phase-21/public-alpha-sdk, phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability]
   pull_request:
-    branches: [phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
+    branches: [phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
 permissions:
   contents: read
 jobs:
