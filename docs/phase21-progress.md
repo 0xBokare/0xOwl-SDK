@@ -29,3 +29,13 @@ Resume from the latest Phase 21 branch and check the two draft PR heads before a
 The maintainer confirms physical Kali Linux x64 testing on an i3-4130 with 8 GB of RAM and a 256 GB SSD. No individual acceptance report, revision or digest supplied by the tester was available for comparison. The archived internal Phase 20 image had SHA-256 fa86448d50f4815aa6e8cc35cc1c576ab68746f4c3e47aa500a9a8a100e5b3f1. No claim is made for a rebuilt binary. The previous ten browser and eight SDK workflow results are historical only.
 
 The previous tips remain the bases. Audit the default branch again before integration. The new draft PR records exact source IDs, merge-tree rehearsal results, checks and artifacts after build. No integration or distribution decision is implied.
+
+## 21C–O · Distribution preparation
+
+A dry-run patch proposes version metadata. The approved 0.0.1 builds remain unchanged in identity. A prerelease interval mismatch was fixed in both authoring validators. Four Python and four Node extension tests passed locally including exact prerelease acceptance and stable interval denial. Contract regenerated against browser d28b979e2b8a82e22615302e469f46f13be9ad4f with unchanged protocol v1 schema.
+
+[Connection](alpha/connect.md), [exercises](alpha/examples.md), [Python](alpha/python.md), [JavaScript](alpha/javascript.md) and [TypeScript](alpha/typescript.md) feed the browser handbook. Generate with python3 scripts/reference.py after compiling TypeScript. SDK qualification compares regenerated docs. Issue forms, notices, [notes](alpha/notes.md) and [runbook](alpha/release.md) are review material only.
+
+## 21P–R · Resume
+
+Check the latest draft record for exact revisions, installed package hashes and results. Repeat the pinned integration and clean archive installation if any byte changes. Do not infer namespace ownership from registry response codes. A verified private disclosure route, external review, version selection, integration and publication require separate decisions. No deployment or registry write is enabled here.

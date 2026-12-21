@@ -1,0 +1,18 @@
+name: Browser installation problem
+description: Image digest, architecture, desktop, verification and launch method
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data only. Follow SECURITY.md privately for security issues. Remove tokens, sockets, local paths and profiles.
+  - type: input
+    id: build
+    attributes:
+      label: Version or revision
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Image digest, architecture, desktop, verification and launch method
+    validations:
+      required: true

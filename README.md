@@ -2,113 +2,53 @@
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/branding/bowl-sdk-logo-dark.svg"><img src="docs/branding/bowl-sdk-logo.svg" width="300" alt="Bowl SDK overhead symbol and wordmark"></picture></p>
 
-Official independent Python and Node.js client libraries for the **experimental** Bowl local browser automation protocol. Browse. Script. Automate. Investigate.
+Inspect an authorized page, fill a local form or run a saved Bowl workflow from Python, JavaScript or TypeScript. The browser owns page access and asks before interactions.
 
-[Pair with the updated browser interface](docs/phase19.1-progress.md) · [Pinned browser revision](protocol/pin.json)
+[![MIT license](https://img.shields.io/badge/license-MIT-394451)](LICENSE) [Pairing](docs/alpha/connect.md) · [18 exercises](docs/alpha/examples.md) · [Python](docs/alpha/python.md) · [JavaScript](docs/alpha/javascript.md) · [TypeScript](docs/alpha/typescript.md) · [Contributing](CONTRIBUTING.md)
 
-[Build a local extension](docs/extension-development.md) with Python, JavaScript or TypeScript. [Qualification scope](docs/phase18-acceptance.md).
+## Compatibility
 
-[Run saved Studio workflows](docs/studio-workflows.md) from Python, JavaScript or TypeScript with explicit pairing. See [acceptance scope](docs/phase17-acceptance.md).
-[Browser repository](https://github.com/0xBokare/zero-brouser) · [Phase 14 foundation](https://github.com/0xBokare/0xOwl-SDK/pull/1) · [Protocol compatibility](docs/protocol-compatibility.md) · [Qualification](docs/phase14-acceptance.md)
+| Component | Candidate |
+| --- | --- |
+| Browser | [Bowl 0.0.1 for Linux x64](https://github.com/0xBokare/zero-brouser/commit/d28b979e2b8a82e22615302e469f46f13be9ad4f) |
+| SDK | 0.0.1 · experimental protocol v1 · [exact pin](protocol/pin.json) |
+| Clients | Python 3.10+ · Node 22+ ESM · bundled TypeScript declarations |
 
-[Phase 14.2 qualification](docs/phase14.2-acceptance.md) · [Phase 14.3](docs/phase14.3-acceptance.md) · [Kali kit](physical/README.md) · [Event and error handling](docs/event-lifecycle.md) · [Memory qualification](docs/phase14.4-acceptance.md)
+These are local archives. Registry publication is pending. Verify the checksum list and unpack the matching examples first. Serve the loopback demo in [the connection guide](docs/alpha/connect.md). Enable Automation in Settings. Copy only the endpoint and instance into Bash variables as described there. Enter each fresh pairing code at the hidden prompt.
 
-## Status
-
-**Internal alpha freeze.** [Qualification and limitations](docs/phase20-acceptance.md) · [Physical testing](physical/README.md) · [API](docs/api.md)
-Browser source for this candidate is [e6385e7](https://github.com/0xBokare/zero-brouser/commit/e6385e74e61759836f00cf30532e6a0e09e864ac). Check the full SHA in protocol/pin.json before pairing.
-
-Install the local wheel in a fresh virtual environment with `python -m pip install ./bowl_sdk-0.0.1-py3-none-any.whl`. Use `npm install ./bowl-sdk-0.0.1.tgz` in a separate Node project. TypeScript callers can follow [the compiled example](examples/typescript/fixture.mts).
-
-Version 0.0.1, protocol v1 experimental. Linux x64, Python 3.10+ (qualification matrix below), Node.js 22+ ESM, TypeScript declarations. No published packages. The browser must be separately running and the Automation Server explicitly enabled.
-
-The unpublished previous SDK imports and product-specific error class names are intentionally replaced (no permanent duplicate packages). See [migration](docs/rebranding.md) and [future repository rename checklist](docs/repository-rename-checklist.md).
-
-## Local installation
-
-From this repository, using a Python virtual environment:
+## Python
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install ./packages/python
+.venv/bin/python -m pip install ./bowl_sdk-0.0.1-py3-none-any.whl
+.venv/bin/python python/first_connection.py "$socket" "$instance"
 ```
 
-For Node.js, build and pack locally:
+The distribution is bowl-sdk. Import `Browser` from `bowl_sdk`. Check the browser version, title and origin before interacting.
+
+## JavaScript
 
 ```bash
-cd packages/javascript
-npm ci
-npm run build
-npm pack
+npm install --ignore-scripts ./bowl-sdk-0.0.1.tgz
+node javascript/first-connection.mjs "$socket" "$instance"
 ```
 
-Install the produced tarball into a separate Node.js project with npm install /absolute/path/to/bowl-sdk-0.0.1.tgz. Use ESM (.mjs or package type module). Do not install nonexistent registry releases. Kali users should use venv, not override externally managed system Python.
+Use `import { Browser } from "@bowl/sdk"` and disconnect in finally.
 
-## Connect
+## TypeScript
 
-Open a normal tab in Bowl, enable Automation Server, select Connect Application, copy the socket path and instance identifier, then enter the one-use code at the SDK's hidden prompt. Review the unverified application label, target and requested permissions in trusted browser settings. Additional reviewed write actions still require per-action approval. Never put credentials in argv, environment variables, logs or version control. Only socket path and instance are nonsecret connection arguments.
+Install the Node package above. Use NodeNext with a .mts file.
 
-### Python
-
-```python
-from bowl_sdk import Browser
-
-with Browser.connect(socket_path, instance, capabilities=["metadata", "discover", "extract"]) as browser:
-    page = browser.authorized_tab()
-    print(page.title(), page.origin())
-    for element in page.scan().elements:
-        print(element.role, element.name)
-    print(page.extract_tables())
+```bash
+npm install --ignore-scripts -D typescript@5.9.3 @types/node@24.19.5
+./node_modules/.bin/tsc --strict --skipLibCheck --target ES2022 --module NodeNext typescript/first-connection.mts
+node typescript/first-connection.mjs "$socket" "$instance"
 ```
 
-### JavaScript / TypeScript
+## Automate a local form
 
-```typescript
-import { Browser } from "@bowl/sdk";
+Reload the sample, then run `node javascript/fixture.mjs "$socket" "$instance"`. Inspect the grant list and each action. The client checks DOM metadata, submits synthetic records, extracts the table and cancels a pending wait. Inspect the JSON and CSV next to the script. Review prior effects after an interruption.
 
-const browser = await Browser.connect({ socketPath, instance,
-  capabilities: ["metadata", "discover", "extract"] });
-try {
-  const page = browser.authorizedTab();
-  console.log(await page.title(), await page.origin());
-  for (const element of (await page.scan()).elements) {
-    console.log(element.role, element.name);
-  }
-  console.log(await page.extractTables());
-} finally {
-  await browser.disconnect();
-}
-```
+[Saved workflows](docs/studio-workflows.md) · [Extension authoring](docs/extension-development.md) · [Offline diagnostics](docs/diagnostics.md) · [Events and errors](docs/event-lifecycle.md) · [Security](SECURITY.md) · [Draft notes](docs/alpha/notes.md)
 
-Use explicit credentialProvider (JavaScript) or credential_provider (Python) only if your application already has a safe, user-approved one-use credential handoff. Default access is metadata only.
-
-## Developer examples
-
-[Python](examples/python/) · [JavaScript](examples/javascript/) · [TypeScript](examples/typescript/). The fixture examples deliberately restrict writes to the controlled loopback browser test page. They demonstrate a small bounded form-testing loop, reviewed actions, wait, table processing, JSON/CSV files, events and cancellation. The native and packaged integration harness uses the installed wheel and npm tarball, not source imports.
-
-## API and security
-
-Read [API reference](docs/api.md), [authentication and security](docs/security.md), [development and testing](docs/development.md), and [compatibility](docs/protocol-compatibility.md).
-
-Only an explicitly approved normal tab/document/origin is accessible. URL means origin, not full URL. Cached find/list are not live selectors. A new scan can invalidate references, including from another client. Click dispatch is not business success. Cancellation is not rollback. Navigation can end the session. No automatic reconnect or retry, private tabs, arbitrary evaluation, raw CDP, generic IPC, remote shell, filesystem endpoint or cross-origin bypass.
-
-This is not Playwright or Selenium compatibility. Load events are scoped to live documents. Physical Kali, independent security/accessibility and public release gates remain separate. No public package or browser release authorized.
-
-## Development
-
-Install locked dependencies, verify generated contract, run tests and package checks. The browser repository is the only authoritative protocol source. See CONTRIBUTING.md and SECURITY.md. No CI publication credentials or publish jobs.
-
-MIT © 2026 0xBokare.
-
-## Reviewed program preview
-
-Read the [Phase 15 API and sample guide](docs/phase15-acceptance.md) for typed locator queries and optional reviewed programs on the pinned browser.
-
-See [optional DOM inspection](docs/phase16-acceptance.md) for Python and TypeScript examples.
-
-Inspect visible collections through dom_data or domData with both dom and extract grants. See [DOM examples and limits](docs/phase16-acceptance.md#structured-inspection-in-161).
-
-## Phase 19
-
-[Summarize a reviewed Bowl report offline](docs/diagnostics.md) using Python, JavaScript or TypeScript. [Qualification scope](docs/phase19-acceptance.md).
+Maintained by [0xBokare](https://github.com/0xBokare). No automatic discovery, standing browser grant or remote listener.
