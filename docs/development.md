@@ -1,6 +1,6 @@
 # Development and qualification
 
-Use Linux x64, Python 3.10+ (CI records actual interpreter) and Node 22+ ESM. No CommonJS, browser frontend, Windows or macOS claims. Clone the SDK development branch and the pinned browser revision. Never use browser default branch as integration input.
+Use Linux x64, Python 3.10+ (CI records actual interpreter) and Node 22+ ESM. No CommonJS, browser frontend, Windows or macOS claims. Clone [Bowl-SDK](https://github.com/0xBokare/Bowl-SDK) and work from main. Browser integration requires the [exact browser pin](../protocol/pin.json). Read the [compatibility guide](protocol-compatibility.md) before regenerating artifacts.
 
 Run:
 ```bash

@@ -6,17 +6,19 @@ Inspect an authorized page, fill a local form or run a saved Bowl workflow from 
 
 [![MIT license](https://img.shields.io/badge/license-MIT-394451)](LICENSE) [Pairing](docs/alpha/connect.md) · [18 exercises](docs/alpha/examples.md) · [Python](docs/alpha/python.md) · [JavaScript](docs/alpha/javascript.md) · [TypeScript](docs/alpha/typescript.md) · [Contributing](CONTRIBUTING.md)
 
-**[Alpha 1 downloads](https://github.com/0xBokare/Bowl-SDK/releases/tag/v0.1.0-alpha.1)** · [SHA256SUMS](docs/alpha/SHA256SUMS) · [Build source](https://github.com/0xBokare/Bowl-SDK/tree/505b6658b35a3bca1aeacfc09a0e3bb31ffbd24b). The published tag points to the earlier 0.0.1 source. The linked commit reproduces local SDK build `aebb6220aa867d493fb85787c7c19fa36335da78` (tree `2ae7c339f9d2e7df706e04ff93e2cddc798c3532`). The Linux x64 artifacts are unsigned and experimental. The published wheel and npm package target [the source tree of browser build `8a501fc791c02692ea83c34ff595caf083bd47b6`](https://github.com/0xBokare/Bowl/tree/d0d9c3400708a10d7777e04d8eed2de428cff143). If a download ends in .tgz.tar or .tar.gz.tar, remove only the final .tar before checking the hashes and installing.
+**[Alpha 1 downloads](https://github.com/0xBokare/Bowl-SDK/releases/tag/v0.1.0-alpha.1)** · [SHA256SUMS](docs/alpha/SHA256SUMS) · [Release notes and matching source](docs/alpha/notes.md)
+
+The public Alpha 1 tag points to older source. Use the build link in the release notes for reproduction. If a downloaded filename ends in `.tgz.tar` or `.tar.gz.tar`, remove only the last `.tar` before verification.
 
 ## Compatibility
 
-| Component | Candidate |
+| Component | Development and compatibility |
 | --- | --- |
 | Browser | [Bowl 0.1.0-alpha.1 for Linux x64](https://github.com/0xBokare/Bowl/commit/da63ec64b465134184e0893930bbad0f13801894) |
 | SDK | Python 0.1.0a1 · npm 0.1.0-alpha.1 · experimental protocol v1 · [exact pin](protocol/pin.json) |
 | Clients | Python 3.10+ · Node 22+ ESM · bundled TypeScript declarations |
 
-These are local archives. Registry publication is pending. Verify the checksum list and unpack the matching examples first. Serve the loopback demo in [the connection guide](docs/alpha/connect.md). Enable Automation in Settings. Copy only the endpoint and instance into Bash variables as described there. Enter each fresh pairing code at the hidden prompt.
+Use the GitHub release archives. Follow [package verification and filename instructions](docs/alpha/connect.md) before installing. Verify the checksum list and unpack the matching examples first. Serve the loopback demo in [the connection guide](docs/alpha/connect.md). Enable Automation in Settings. Copy only the endpoint and instance into Bash variables as described there. Enter each fresh pairing code at the hidden prompt.
 
 ## Python
 

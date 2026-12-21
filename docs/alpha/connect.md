@@ -1,14 +1,13 @@
 # Connect to Bowl
 
-Bowl SDK operates on Linux x64 through an explicitly selected local socket. Use a regular desktop account and the exact browser revision in pin.json. Use browser and npm version 0.1.0-alpha.1 with Python 0.1.0a1. Protocol v1 remains experimental. Older peers may reject optional methods. Check support before relying on them.
+Bowl SDK operates on Linux x64 through an explicitly selected local socket. Use a regular desktop account. For the published SDK, download [Bowl Alpha 1](https://github.com/0xBokare/Bowl/releases/tag/v0.1.0-alpha.1). For a source build, use [the development pin](../protocol-compatibility.md). Use browser and npm version 0.1.0-alpha.1 with Python 0.1.0a1. Protocol v1 remains experimental. Older peers may reject optional methods. Check support before relying on them.
 
 ## Prepare a project
 
-Download the four SDK archives from the [prerelease](https://github.com/0xBokare/Bowl-SDK/releases/tag/v0.1.0-alpha.1). Use the [SDK-only checksums](SHA256SUMS) saved as SHA256SUMS. If the downloaded filenames end in .tgz.tar or .tar.gz.tar, remove only the final .tar before verification. The older combined checksum file on GitHub also expects a browser AppImage.
+Download the four SDK archives from the [prerelease](https://github.com/0xBokare/Bowl-SDK/releases/tag/v0.1.0-alpha.1). Use the [SDK-only checksums](SHA256SUMS) saved as SHA256SUMS. If the downloaded filenames end in .tgz.tar or .tar.gz.tar, remove only the final .tar before verification. The original combined checksum file also expects a browser AppImage. For SDK-only verification, save the raw repository file linked above. Run the following in a clean directory containing all four archives and that checksum file. Stop if verification fails.
 
 ```bash
-sha256sum -c SHA256SUMS
-unzip Bowl-SDK-examples.zip
+sha256sum -c SHA256SUMS && unzip Bowl-SDK-examples.zip && sha256sum -c EXAMPLE-SHA256SUMS
 python3 -m venv .venv
 .venv/bin/python -m pip install ./bowl_sdk-0.1.0a1-py3-none-any.whl
 .venv/bin/python -c 'import bowl_sdk; print(bowl_sdk.__version__)'
@@ -18,7 +17,7 @@ node --input-type=module -e 'import {version} from "@bowl/sdk"; console.log(vers
 
 ## Select the local page
 
-Run `python3 -m http.server 8765 --bind 127.0.0.1 --directory demo` here. Open http://127.0.0.1:8765/ in a regular Bowl tab. Keep it selected and visible. Dock Settings → Automation and enable the server. In another Bash session in the same directory read the displayed path and instance.
+Run `python3 -m http.server 8765 --bind 127.0.0.1 --directory demo` here. Leave the server running and open another terminal in the same directory for the client commands. Open http://127.0.0.1:8765/ in a regular Bowl tab. Keep it selected and visible. Dock Settings → Automation and enable the server. In another Bash session in the same directory read the displayed path and instance.
 
 ```bash
 read -rp 'Socket path ' socket
