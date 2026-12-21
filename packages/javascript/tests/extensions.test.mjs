@@ -37,3 +37,35 @@ test("reject unsafe operations", () => {
   ])
     assert.throws(() => createExtension("local.demo", steps));
 });
+
+test("prereleases need an exact target", async () => {
+  const fs = await import("node:fs/promises");
+  const base = new URL("../dist/", import.meta.url);
+  const temp = await fs.mkdtemp(new URL(".alpha-", base));
+  try {
+    const schema = JSON.parse(
+      await fs.readFile(
+        new URL("protocol/extension-schema.json", base),
+        "utf8",
+      ),
+    );
+    schema["x-bowl"].appVersion = "0.1.0-alpha.1";
+    await fs.mkdir(temp + "/protocol");
+    await fs.writeFile(
+      temp + "/protocol/extension-schema.json",
+      JSON.stringify(schema),
+    );
+    await fs.copyFile(new URL("extensions.js", base), temp + "/extensions.js");
+    const api = await import(temp + "/extensions.js");
+    assert.throws(
+      () => api.validateExtension({ ...m, appVersion: ">=0.0.1 <0.2.0" }),
+      /Incompatible/,
+    );
+    assert.equal(
+      api.validateExtension({ ...m, appVersion: "0.1.0-alpha.1" }).id,
+      m.id,
+    );
+  } finally {
+    await fs.rm(temp, { force: true, recursive: true });
+  }
+});

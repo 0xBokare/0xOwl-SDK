@@ -57,7 +57,9 @@ def validate_extension(m: Manifest) -> Manifest:
         return tuple(map(int, v.split(".")))
 
     if r != RULES["appVersion"] and not (
-        bounds and version(bounds[1]) <= version(RULES["appVersion"]) < version(bounds[2])
+        ("-" not in RULES["appVersion"])
+        and bounds
+        and version(bounds[1]) <= version(RULES["appVersion"]) < version(bounds[2])
     ):
         raise ValueError("Incompatible browser")
 
