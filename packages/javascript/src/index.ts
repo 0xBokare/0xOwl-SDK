@@ -42,6 +42,6 @@ export type {
   Result,
   ProtocolEvent,
 } from "./generated.js";
-export const version = "0.0.1";
+export const version = "0.1.0-alpha.1";
 export * from "./extensions.js";
 export * from "./diagnostics.js";

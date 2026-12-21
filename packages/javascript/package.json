@@ -1,6 +1,6 @@
 {
   "name": "@bowl/sdk",
-  "version": "0.0.1",
+  "version": "0.1.0-alpha.1",
   "private": true,
   "description": "Experimental local Bowl browser SDK",
   "type": "module",

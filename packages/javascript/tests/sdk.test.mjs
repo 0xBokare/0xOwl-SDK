@@ -73,7 +73,7 @@ test("all supported method requests and local input validation", async () =>
     const b = await connect(path);
     try {
       assert.equal(await b.authorizedTab().title(), "Fixture");
-      assert.equal(await b.version(), "0.0.1");
+      assert.equal(await b.version(), "0.1.0-alpha.1");
       for (const [m, c] of Object.entries(cases.cases))
         if (m !== "session.disconnect") await b.request(m, c.params);
       await assert.rejects(b.request("browser.eval", {}), {
@@ -304,7 +304,7 @@ test("metadata probe tolerates a peer without DOM extensions", async () => {
       await assert.rejects(browser.authorizedTab().domSupport(), {
         code: "UNSUPPORTED_METHOD",
       });
-      assert.equal(await browser.version(), "0.0.1");
+      assert.equal(await browser.version(), "0.1.0-alpha.1");
     } finally {
       await browser.disconnect();
     }

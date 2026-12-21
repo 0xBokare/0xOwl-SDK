@@ -57,7 +57,7 @@ class SDKTests(unittest.TestCase):
             with self.assertRaises(BowlError) as exc:
                 browser.authorized_tab().dom_support()
             self.assertEqual(exc.exception.code, "UNSUPPORTED_METHOD")
-            self.assertEqual(browser.version(), "0.0.1")
+            self.assertEqual(browser.version(), "0.1.0-alpha.1")
 
     def test_contract_cases(self):
         cases = json.loads(CASE_FILE.read_text())
@@ -70,13 +70,13 @@ class SDKTests(unittest.TestCase):
                 self.assertFalse(RESULTS[name].is_valid(c["invalidResult"]))
         for event in cases["events"].values():
             self.assertTrue(valid("event", event))
-        self.assertEqual(PIN["browserVersion"], "0.0.1")
+        self.assertEqual(PIN["browserVersion"], "0.1.0-alpha.1")
 
     def test_connection_and_all_methods(self):
         cases = json.loads(CASE_FILE.read_text())["cases"]
         with peer() as path, connect(path) as b:
             self.assertEqual(b.authorized_tab().title(), "Fixture")
-            self.assertEqual(b.version(), "0.0.1")
+            self.assertEqual(b.version(), "0.1.0-alpha.1")
             self.assertEqual(b.session_info()["target"]["tabId"], 1)
             for method, c in cases.items():
                 if method == "session.disconnect":
