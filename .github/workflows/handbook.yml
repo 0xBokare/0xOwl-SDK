@@ -1,0 +1,76 @@
+name: Pinned handbook and installed CLI rehearsal
+on:
+  push:
+    branches: [phase-21/handbook-rehearsal]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: 0xBokare/zero-brouser
+          ref: d28b979e2b8a82e22615302e469f46f13be9ad4f
+          path: browser
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 11b597cedc65b517e617e90c2d23642e4dbc2fc5
+          path: client
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sdk-internal-packages
+          run-id: 50716183871
+          github-token: ${{ github.token }}
+          path: retrieved
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y pandoc xterm xvfb imagemagick
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.52.0
+          python3 browser/scripts/handbook.py preview client
+          .venv/bin/python scripts/check-handbook.py
+      - name: Clean example rehearsal
+        if: always()
+        run: |
+          (cd retrieved && sha256sum -c SHA256SUMS)
+          cmp retrieved/pin.json client/protocol/pin.json
+          mkdir sample
+          cp retrieved/python/*.whl retrieved/javascript/*.tgz client/physical/diagnostics-example.json sample/
+          cp -r client/examples/* sample/
+          cd sample
+          python3 -m venv .venv
+          .venv/bin/python -m pip install ./bowl_sdk-0.0.1-py3-none-any.whl
+          npm install --ignore-scripts ./bowl-sdk-0.0.1.tgz
+          npm install --ignore-scripts -D typescript@5.9.3 @types/node@24.19.5
+          ./node_modules/.bin/tsc --strict --skipLibCheck --target ES2022 --module NodeNext typescript/*.mts
+          .venv/bin/python python/extension.py > counter.json
+          .venv/bin/bowl-ext validate counter.json
+          .venv/bin/python python/diagnostics.py diagnostics-example.json
+          node javascript/diagnostics.mjs diagnostics-example.json
+          node typescript/diagnostics.mjs diagnostics-example.json
+          cat > cli.sh <<'SH'
+          set -ex
+          source .venv/bin/activate
+          python -c 'import bowl_sdk; print(bowl_sdk.__version__)'
+          node --input-type=module -e 'import {version} from "@bowl/sdk"; console.log(version)'
+          bowl-ext validate counter.json
+          bowl-ext permissions counter.json
+          sleep 12
+          SH
+          xvfb-run -a -s '-screen 0 1100x600x24' bash -ec 'xterm -title "Bowl SDK" -fa monospace -fs 14 -bg "#16191e" -fg "#edf0f4" -geometry 100x23+0+0 -e bash cli.sh & pid=$!; sleep 5; import -window root ../web-cli.png; wait "$pid"'
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: handbook-check
+          path: web-*.png
