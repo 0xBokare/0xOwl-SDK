@@ -1,7 +1,7 @@
 name: Installed SDK endurance
 on:
   push:
-    branches: [phase-21/public-alpha-sdk, phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
+    branches: [main, release/alpha-1-source, phase-21/public-alpha-sdk, phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.3/sdk-qualification]
   pull_request:
     branches: [phase-20/alpha-sdk-qualification, phase-19.1/browser-ui-compatibility, phase-19/diagnostics-sdk, phase-18/extension-toolkit, phase-17/automation-studio-sdk, phase-16/dom-sdk, phase-15/workflow-sdk, phase-14.4/memory-stability, phase-14.1/bowl-sdk-rebranding, phase-14.3/sdk-qualification]
 permissions:
@@ -25,7 +25,7 @@ jobs:
         run: echo "sha=$(python3 -c 'import json;print(json.load(open("protocol/pin.json"))["browserRevision"])')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: 0xBokare/zero-brouser
+          repository: 0xBokare/Bowl
           ref: ${{ steps.pin.outputs.sha }}
           path: .browser
           persist-credentials: false
@@ -41,7 +41,7 @@ jobs:
           npm ci --prefix packages/javascript
           npm run build --prefix packages/javascript
           npm pack ./packages/javascript --pack-destination installed
-          (cd installed && npm init -y && npm install --ignore-scripts ./bowl-sdk-0.0.1.tgz)
+          (cd installed && npm init -y && npm install --ignore-scripts ./bowl-sdk-0.1.0-alpha.1.tgz)
           python3 tests/endurance/prepare.py
           cd .browser
           node --check tests/endurance-main.cjs

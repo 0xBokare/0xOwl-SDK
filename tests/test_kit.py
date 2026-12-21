@@ -21,9 +21,9 @@ class Integrity(unittest.TestCase):
             "start.sh",
             "accept.py",
             "verify_kit.py",
-            "bowl-sdk-0.0.1.tgz",
-            "bowl_sdk-0.0.1-py3-none-any.whl",
-            "bowl_sdk-0.0.1.tar.gz",
+            "bowl-sdk-0.1.0-alpha.1.tgz",
+            "bowl_sdk-0.1.0a1-py3-none-any.whl",
+            "bowl_sdk-0.1.0a1.tar.gz",
             "protocol-v1-schema.json",
         ]:
             (r / name).write_bytes(b"fixture")

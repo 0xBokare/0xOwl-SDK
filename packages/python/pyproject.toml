@@ -15,7 +15,7 @@ dependencies = ["jsonschema==4.25.1"]
 classifiers = ["Development Status :: 3 - Alpha", "Operating System :: POSIX :: Linux", "Programming Language :: Python :: 3"]
 
 [project.urls]
-Repository = "https://github.com/0xBokare/0xOwl-SDK"
+Repository = "https://github.com/0xBokare/Bowl-SDK"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: 0xBokare/zero-brouser
+          repository: 0xBokare/Bowl
           ref: dd4a8a1c431821de1b49c19e30ed1727b02a4168
           path: .browser
           persist-credentials: false

@@ -1,18 +1,18 @@
 # Connect to Bowl
 
-Bowl SDK operates on Linux x64 through an explicitly selected local socket. Use a regular desktop account and the exact browser revision in pin.json. Both review packages are 0.0.1. Protocol v1 remains experimental. Older peers may reject optional methods. Check support before relying on them.
+Bowl SDK operates on Linux x64 through an explicitly selected local socket. Use a regular desktop account and the exact browser revision in pin.json. Use browser and npm version 0.1.0-alpha.1 with Python 0.1.0a1. Protocol v1 remains experimental. Older peers may reject optional methods. Check support before relying on them.
 
 ## Prepare a project
 
-Verify the SDK ZIP with its separate digest. Extract into a clean directory and verify SHA256SUMS before changing anything. Extract the examples archive alongside the wheel and npm tarball. These examples use Python 3.10+ or Node 22+. Dependencies may require network access. Use only the commands for your runtime.
+Download the four SDK archives from the [prerelease](https://github.com/0xBokare/Bowl-SDK/releases/tag/v0.1.0-alpha.1). Use the [SDK-only checksums](SHA256SUMS) saved as SHA256SUMS. If the downloaded filenames end in .tgz.tar or .tar.gz.tar, remove only the final .tar before verification. The older combined checksum file on GitHub also expects a browser AppImage.
 
 ```bash
 sha256sum -c SHA256SUMS
 unzip Bowl-SDK-examples.zip
 python3 -m venv .venv
-.venv/bin/python -m pip install ./bowl_sdk-0.0.1-py3-none-any.whl
+.venv/bin/python -m pip install ./bowl_sdk-0.1.0a1-py3-none-any.whl
 .venv/bin/python -c 'import bowl_sdk; print(bowl_sdk.__version__)'
-npm install --ignore-scripts ./bowl-sdk-0.0.1.tgz
+npm install --ignore-scripts ./bowl-sdk-0.1.0-alpha.1.tgz
 node --input-type=module -e 'import {version} from "@bowl/sdk"; console.log(version)'
 ```
 

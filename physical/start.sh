@@ -8,7 +8,7 @@ session=$(mktemp -d /tmp/bowl-kali.XXXXXXXX)
 trap 'rm -rf -- "$session"' EXIT
 export XDG_CONFIG_HOME="$session/config" XDG_CACHE_HOME="$session/cache" XDG_DATA_HOME="$session/data"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME"
-image="$PWD/Bowl-0.0.1-linux-x64.AppImage"
+image="$PWD/Bowl-0.1.0-alpha.1-linux-x64.AppImage"
 chmod u+x "$image"
 cd "$session"
 case ${1:-} in

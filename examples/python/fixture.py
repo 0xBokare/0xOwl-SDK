@@ -160,7 +160,7 @@ def main():
             raise AssertionError("Navigation without a grant succeeded")
         except BowlError as exc:
             assert exc.code == "CAPABILITY_DENIED"
-        assert browser.version() == "0.0.1"
+        assert browser.version() == "0.1.0-alpha.1"
         print("PYTHON_SCOPE_TIMEOUT_PASS", flush=True)
         samples.sort()
         print(

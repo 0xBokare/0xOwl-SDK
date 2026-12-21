@@ -40,5 +40,5 @@ for p in sorted([*root.glob("python/*.tar.gz"),*root.glob("javascript/*.tgz")]):
             return f.read()
         if p.suffix==".tgz":
             assert "package/dist/index.js" in names and "package/dist/index.d.ts" in names
-            assert json.loads(read("package/package.json"))["version"]=="0.0.1"
+            assert json.loads(read("package/package.json"))["version"]=="0.1.0-alpha.1"
         print("SDK_INVENTORY_PASS",p.name,check(names,read))

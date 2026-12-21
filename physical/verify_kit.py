@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-IMAGE = "Bowl-0.0.1-linux-x64.AppImage"
+IMAGE = "Bowl-0.1.0-alpha.1-linux-x64.AppImage"
 
 
 def verify(root: Path) -> bool:
@@ -42,9 +42,9 @@ def verify(root: Path) -> bool:
             "pin.json",
             "REVISIONS",
             "release-manifest.json",
-            "bowl_sdk-0.0.1-py3-none-any.whl",
-            "bowl-sdk-0.0.1.tgz",
-            "bowl_sdk-0.0.1.tar.gz",
+            "bowl_sdk-0.1.0a1-py3-none-any.whl",
+            "bowl-sdk-0.1.0-alpha.1.tgz",
+            "bowl_sdk-0.1.0a1.tar.gz",
             "protocol-v1-schema.json",
         }
         if not required.issubset(hashes) or list(root.glob("*.AppImage")) != [
